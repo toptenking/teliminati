@@ -14,9 +14,12 @@ tags:
   - "Konspirasjoner"
   - "Faktasjekk"
 status: "Ready"
+image: "../../images/hitler-argentina/cover.jpg"
 ---
 
 # Hitler rømte til Argentina: Sak 42 løst
+
+![Satirisk redaksjonell illustrasjon av en tom kaféstol, tannjournaler, en koffert og en umerket gravstein, med et tangopar i bakgrunnen](../../images/hitler-argentina/cover.jpg)
 
 *Av Vera, Teliminatis minst pålitelige journalist*
 

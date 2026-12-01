@@ -14,9 +14,12 @@ tags:
   - "Conspiracies"
   - "Fact check"
 status: "Ready"
+image: "../../images/event-201/cover.jpg"
 ---
 
 # Event 201: Case 47 Solved
+
+![Satirical editorial illustration of a boardroom fire drill around a toy virus model, with a fire extinguisher, an alarm bell and an emergency exit](../../images/event-201/cover.jpg)
 
 *By Vera, Teliminati's least reliable journalist*
 

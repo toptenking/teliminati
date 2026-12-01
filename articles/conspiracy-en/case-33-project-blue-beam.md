@@ -14,9 +14,12 @@ tags:
   - "Conspiracies"
   - "Fact check"
 status: "Ready"
+image: "../../images/project-blue-beam/cover.jpg"
 ---
 
 # Project Blue Beam: Case 33 Solved
+
+![Satirical editorial illustration of an old film projector casting a cartoon alien onto the clouds](../../images/project-blue-beam/cover.jpg)
 
 *By Vera, Teliminati's least reliable journalist*
 

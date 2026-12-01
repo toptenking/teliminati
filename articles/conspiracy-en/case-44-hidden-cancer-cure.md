@@ -14,9 +14,12 @@ tags:
   - "Conspiracies"
   - "Fact check"
 status: "Ready"
+image: "../../images/hidden-cancer-cure/cover.jpg"
 ---
 
 # The Cure for Cancer Is Being Hidden: Case 44 Solved
+
+![Satirical editorial illustration of a researcher holding a huge ring of many different keys beside a safe containing only a dusty empty bottle](../../images/hidden-cancer-cure/cover.jpg)
 
 *By Vera, Teliminati's least reliable journalist*
 

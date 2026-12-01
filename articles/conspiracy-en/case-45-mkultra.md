@@ -14,9 +14,12 @@ tags:
   - "Conspiracies"
   - "Fact check"
 status: "Ready"
+image: "../../images/mkultra/cover.jpg"
 ---
 
 # MKUltra Never Ended: Case 45 Solved
+
+![Satirical editorial illustration of an opened government filing cabinet spilling papers, a museum case with a clock and dropper, and an empty hearing table with a gavel](../../images/mkultra/cover.jpg)
 
 *By Vera, Teliminati's least reliable journalist*
 

@@ -14,9 +14,12 @@ tags:
   - "Conspiracies"
   - "Fact check"
 status: "Ready"
+image: "../../images/tesla-free-energy/cover.jpg"
 ---
 
 # Tesla's Free Energy Was Suppressed: Case 43 Solved
+
+![Satirical editorial illustration of an electrical coil sparking against a brick wall, a padlocked socket, and a cobwebbed motionless wheel](../../images/tesla-free-energy/cover.jpg)
 
 *By Vera, Teliminati's least reliable journalist*
 

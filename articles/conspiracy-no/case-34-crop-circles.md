@@ -14,9 +14,12 @@ tags:
   - "Konspirasjoner"
   - "Faktasjekk"
 status: "Ready"
+image: "../../images/crop-circles/cover.jpg"
 ---
 
 # Kornsirkler: Sak 34 løst
+
+![Satirisk redaksjonell illustrasjon av to sauer i frakk med treplanker i en kornåker ved en kornsirkel, med en bitteliten UFO i det fjerne](../../images/crop-circles/cover.jpg)
 
 *Av Vera, Teliminatis minst pålitelige journalist*
 

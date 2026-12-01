@@ -14,9 +14,12 @@ tags:
   - "Konspirasjoner"
   - "Faktasjekk"
 status: "Ready"
+image: "../../images/face-on-mars/cover.jpg"
 ---
 
 # Ansiktet på Mars: Sak 38 løst
+
+![Satirisk redaksjonell illustrasjon som deler et platå på Mars: et grovt fargerikt syn til venstre og en skarp, vanlig ås med et kamera til høyre](../../images/face-on-mars/cover.jpg)
 
 *Av Vera, Teliminatis minst pålitelige journalist*
 

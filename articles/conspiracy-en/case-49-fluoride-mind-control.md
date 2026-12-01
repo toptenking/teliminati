@@ -14,9 +14,12 @@ tags:
   - "Conspiracies"
   - "Fact check"
 status: "Ready"
+image: "../../images/fluoride-mind-control/cover.jpg"
 ---
 
 # Fluoride Is Mind Control: Case 49 Solved
+
+![Satirical editorial illustration of a heroic tooth with an enamel shield and a toothpaste tube, while a tiny hypnotist swings a pendulum in vain](../../images/fluoride-mind-control/cover.jpg)
 
 *By Vera, Teliminati's least reliable journalist*
 

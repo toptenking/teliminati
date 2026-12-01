@@ -14,9 +14,12 @@ tags:
   - "Conspiracies"
   - "Fact check"
 status: "Ready"
+image: "../../images/vaccine-microchips/cover.jpg"
 ---
 
 # Vaccine Microchips: Case 35 Solved
+
+![Satirical editorial illustration of a syringe too small for a huge microchip, beside a smartphone and a tiny vaccine vial](../../images/vaccine-microchips/cover.jpg)
 
 *By Vera, Teliminati's least reliable journalist*
 

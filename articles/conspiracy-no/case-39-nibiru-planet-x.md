@@ -14,9 +14,12 @@ tags:
   - "Konspirasjoner"
   - "Faktasjekk"
 status: "Ready"
+image: "../../images/nibiru-planet-x/cover.jpg"
 ---
 
 # Nibiru / Planet X: Sak 39 løst
+
+![Satirisk redaksjonell illustrasjon av en bekymret planet med en koffert som går glipp av et kosmisk busstopp over jorden](../../images/nibiru-planet-x/cover.jpg)
 
 *Av Vera, Teliminatis minst pålitelige journalist*
 

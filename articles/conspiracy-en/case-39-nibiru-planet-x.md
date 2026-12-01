@@ -14,9 +14,12 @@ tags:
   - "Conspiracies"
   - "Fact check"
 status: "Ready"
+image: "../../images/nibiru-planet-x/cover.jpg"
 ---
 
 # Nibiru / Planet X: Case 39 Solved
+
+![Satirical editorial illustration of a worried planet carrying a suitcase as it misses a cosmic bus stop above the Earth](../../images/nibiru-planet-x/cover.jpg)
 
 *By Vera, Teliminati's least reliable journalist*
 

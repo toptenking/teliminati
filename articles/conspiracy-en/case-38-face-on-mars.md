@@ -14,9 +14,12 @@ tags:
   - "Conspiracies"
   - "Fact check"
 status: "Ready"
+image: "../../images/face-on-mars/cover.jpg"
 ---
 
 # The Face on Mars: Case 38 Solved
+
+![Satirical editorial illustration splitting a Martian mesa: a coarse colorful view on the left and a sharp ordinary hill with a camera on the right](../../images/face-on-mars/cover.jpg)
 
 *By Vera, Teliminati's least reliable journalist*
 

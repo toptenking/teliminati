@@ -14,9 +14,12 @@ tags:
   - "Konspirasjoner"
   - "Faktasjekk"
 status: "Ready"
+image: "../../images/great-reset/cover.jpg"
 ---
 
 # The Great Reset: Sak 46 løst
+
+![Satirisk redaksjonell illustrasjon av en person som klemmer et lite hus ved et konferansebord i fjellet, med en projektor og en parlamentsbygning på lerretet](../../images/great-reset/cover.jpg)
 
 *Av Vera, Teliminatis minst pålitelige journalist*
 

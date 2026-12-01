@@ -14,9 +14,12 @@ tags:
   - "Conspiracies"
   - "Fact check"
 status: "Ready"
+image: "../../images/elon-musk-penis-complex/cover.jpg"
 ---
 
 # Elon Musk's Penis Complex: Case 31 Solved
+
+![Satirical editorial illustration of a psychoanalyst's couch with a small model rocket, beside three historic rockets of nearly identical shape](../../images/elon-musk-penis-complex/cover.jpg)
 
 *By Vera, Teliminati's least reliable journalist*
 

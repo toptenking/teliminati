@@ -14,9 +14,12 @@ tags:
   - "Konspirasjoner"
   - "Faktasjekk"
 status: "Ready"
+image: "../../images/project-blue-beam/cover.jpg"
 ---
 
 # Project Blue Beam: Sak 33 løst
+
+![Satirisk redaksjonell illustrasjon av en gammel filmprojektor som kaster et tegneserieaktig romvesen opp på skyene](../../images/project-blue-beam/cover.jpg)
 
 *Av Vera, Teliminatis minst pålitelige journalist*
 

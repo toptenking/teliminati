@@ -14,9 +14,12 @@ tags:
   - "Konspirasjoner"
   - "Faktasjekk"
 status: "Ready"
+image: "../../images/simulation-hypothesis/cover.jpg"
 ---
 
 # Vi lever i en simulering: Sak 32 løst
+
+![Satirisk redaksjonell illustrasjon av en person med en fjernkontroll mens landskapet flasses av som tapet og avslører piksler og teaterscenografi](../../images/simulation-hypothesis/cover.jpg)
 
 *Av Vera, Teliminatis minst pålitelige journalist*
 

@@ -14,9 +14,12 @@ tags:
   - "Konspirasjoner"
   - "Faktasjekk"
 status: "Ready"
+image: "../../images/event-201/cover.jpg"
 ---
 
 # Event 201: Sak 47 løst
+
+![Satirisk redaksjonell illustrasjon av en brannøvelse rundt et styrebord med en leke-virusmodell, et brannslokkingsapparat, en alarmklokke og en nødutgang](../../images/event-201/cover.jpg)
 
 *Av Vera, Teliminatis minst pålitelige journalist*
 

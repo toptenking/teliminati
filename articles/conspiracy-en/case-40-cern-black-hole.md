@@ -14,9 +14,12 @@ tags:
   - "Conspiracies"
   - "Fact check"
 status: "Ready"
+image: "../../images/cern-black-hole/cover.jpg"
 ---
 
 # CERN Will Destroy the Earth: Case 40 Solved
+
+![Satirical editorial illustration of scientists calmly inspecting a tiny black marble under glass beside a huge collider ring, with the intact Earth in the sky](../../images/cern-black-hole/cover.jpg)
 
 *By Vera, Teliminati's least reliable journalist*
 

@@ -14,9 +14,12 @@ tags:
   - "Konspirasjoner"
   - "Faktasjekk"
 status: "Ready"
+image: "../../images/hiv-cia/cover.jpg"
 ---
 
 # HIV ble skapt av CIA: Sak 48 løst
+
+![Satirisk redaksjonell illustrasjon av et slektstre med en sjimpanse og en menneskesilhuett, mens en spion med et kjempestempel står utenfor ved siden av et gammelt prøveglass](../../images/hiv-cia/cover.jpg)
 
 *Av Vera, Teliminatis minst pålitelige journalist*
 

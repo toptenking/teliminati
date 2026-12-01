@@ -14,9 +14,12 @@ tags:
   - "Konspirasjoner"
   - "Faktasjekk"
 status: "Ready"
+image: "../../images/climate-hoax/cover.jpg"
 ---
 
 # Klimakrisen er en bløff: Sak 41 løst
+
+![Satirisk redaksjonell illustrasjon av en mann i flomvann til livet som roper til et kjempestort termometer ved siden av en smeltende snømann](../../images/climate-hoax/cover.jpg)
 
 *Av Vera, Teliminatis minst pålitelige journalist*
 

@@ -14,9 +14,12 @@ tags:
   - "Konspirasjoner"
   - "Faktasjekk"
 status: "Ready"
+image: "../../images/tesla-free-energy/cover.jpg"
 ---
 
 # Teslas gratis energi ble stanset: Sak 43 løst
+
+![Satirisk redaksjonell illustrasjon av en elektrisk spole som gnistrer mot en murvegg, et låst stikkontakt og et edderkoppnettkledd, stille hjul](../../images/tesla-free-energy/cover.jpg)
 
 *Av Vera, Teliminatis minst pålitelige journalist*
 

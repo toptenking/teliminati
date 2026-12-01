@@ -14,9 +14,12 @@ tags:
   - "Konspirasjoner"
   - "Faktasjekk"
 status: "Ready"
+image: "../../images/elon-musk-penis-complex/cover.jpg"
 ---
 
 # Elon Musks peniskompleks: Sak 31 løst
+
+![Satirisk redaksjonell illustrasjon av en psykoanalytikers divan med en liten modellrakett, ved siden av tre historiske raketter med nesten identisk form](../../images/elon-musk-penis-complex/cover.jpg)
 
 *Av Vera, Teliminatis minst pålitelige journalist*
 

@@ -14,9 +14,12 @@ tags:
   - "Conspiracies"
   - "Fact check"
 status: "Ready"
+image: "../../images/simulation-hypothesis/cover.jpg"
 ---
 
 # We Live in a Simulation: Case 32 Solved
+
+![Satirical editorial illustration of a person holding a remote control while the landscape peels back like wallpaper to reveal pixels and stage rigging](../../images/simulation-hypothesis/cover.jpg)
 
 *By Vera, Teliminati's least reliable journalist*
 

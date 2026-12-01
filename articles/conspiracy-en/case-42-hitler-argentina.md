@@ -14,9 +14,12 @@ tags:
   - "Conspiracies"
   - "Fact check"
 status: "Ready"
+image: "../../images/hitler-argentina/cover.jpg"
 ---
 
 # Hitler Escaped to Argentina: Case 42 Solved
+
+![Satirical editorial illustration of an empty cafe chair, dental records, a suitcase and an unmarked tombstone, with a tango couple in the background](../../images/hitler-argentina/cover.jpg)
 
 *By Vera, Teliminati's least reliable journalist*
 

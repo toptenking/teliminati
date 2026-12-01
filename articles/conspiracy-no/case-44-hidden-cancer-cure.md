@@ -14,9 +14,12 @@ tags:
   - "Konspirasjoner"
   - "Faktasjekk"
 status: "Ready"
+image: "../../images/hidden-cancer-cure/cover.jpg"
 ---
 
 # Den skjulte kreftkuren: Sak 44 løst
+
+![Satirisk redaksjonell illustrasjon av en forsker med en enorm nøkkelring med mange ulike nøkler ved siden av et safeskap som bare inneholder en støvete, tom flaske](../../images/hidden-cancer-cure/cover.jpg)
 
 *Av Vera, Teliminatis minst pålitelige journalist*
 

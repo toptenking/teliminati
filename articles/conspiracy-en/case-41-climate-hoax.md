@@ -14,9 +14,12 @@ tags:
   - "Conspiracies"
   - "Fact check"
 status: "Ready"
+image: "../../images/climate-hoax/cover.jpg"
 ---
 
 # The Climate Crisis Is a Hoax: Case 41 Solved
+
+![Satirical editorial illustration of a man waist-deep in floodwater, shouting at a giant thermometer beside a melting snowman](../../images/climate-hoax/cover.jpg)
 
 *By Vera, Teliminati's least reliable journalist*
 

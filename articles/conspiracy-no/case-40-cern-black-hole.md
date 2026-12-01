@@ -14,9 +14,12 @@ tags:
   - "Konspirasjoner"
   - "Faktasjekk"
 status: "Ready"
+image: "../../images/cern-black-hole/cover.jpg"
 ---
 
 # CERN ødelegger jorden: Sak 40 løst
+
+![Satirisk redaksjonell illustrasjon av forskere som rolig studerer en bitteliten svart kule under glass ved en kjempestor kolliderring, med den intakte jorden på himmelen](../../images/cern-black-hole/cover.jpg)
 
 *Av Vera, Teliminatis minst pålitelige journalist*
 

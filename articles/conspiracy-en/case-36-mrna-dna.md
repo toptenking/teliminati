@@ -14,9 +14,12 @@ tags:
   - "Conspiracies"
   - "Fact check"
 status: "Ready"
+image: "../../images/mrna-dna/cover.jpg"
 ---
 
 # mRNA Vaccines Change Your DNA: Case 36 Solved
+
+![Satirical editorial illustration of a cell in cross-section, with the nucleus as a locked vault and a paper message dissolving outside it](../../images/mrna-dna/cover.jpg)
 
 *By Vera, Teliminati's least reliable journalist*
 

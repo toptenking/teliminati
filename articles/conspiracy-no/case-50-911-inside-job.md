@@ -14,9 +14,12 @@ tags:
   - "Konspirasjoner"
   - "Faktasjekk"
 status: "Ready"
+image: "../../images/911-inside-job/cover.jpg"
 ---
 
 # 11. september var en innsidejobb: Sak 50 løst
+
+![Satirisk redaksjonell illustrasjon av et fallende eple, en stålbjelke og en fysikkbok ved siden av en slakk konspirasjonstavle med rød tråd](../../images/911-inside-job/cover.jpg)
 
 *Av Vera, Teliminatis minst pålitelige journalist*
 

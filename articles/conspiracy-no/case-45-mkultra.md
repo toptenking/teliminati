@@ -14,9 +14,12 @@ tags:
   - "Konspirasjoner"
   - "Faktasjekk"
 status: "Ready"
+image: "../../images/mkultra/cover.jpg"
 ---
 
 # MKUltra tok aldri slutt: Sak 45 løst
+
+![Satirisk redaksjonell illustrasjon av et åpnet offentlig arkivskap med papirer som renner ut, en montre med en klokke og en pipette, og et tomt høringbord med en klubbe](../../images/mkultra/cover.jpg)
 
 *Av Vera, Teliminatis minst pålitelige journalist*
 

@@ -14,9 +14,12 @@ tags:
   - "Conspiracies"
   - "Fact check"
 status: "Ready"
+image: "../../images/great-reset/cover.jpg"
 ---
 
 # The Great Reset: Case 46 Solved
+
+![Satirical editorial illustration of a person hugging a small house at a mountain conference table, with a projector and a parliament building on the screen](../../images/great-reset/cover.jpg)
 
 *By Vera, Teliminati's least reliable journalist*
 

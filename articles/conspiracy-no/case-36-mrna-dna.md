@@ -14,9 +14,12 @@ tags:
   - "Konspirasjoner"
   - "Faktasjekk"
 status: "Ready"
+image: "../../images/mrna-dna/cover.jpg"
 ---
 
 # mRNA-vaksiner endrer DNA: Sak 36 løst
+
+![Satirisk redaksjonell illustrasjon av en celle i tverrsnitt, der cellekjernen er et låst hvelv og en papirbeskjed løses opp utenfor](../../images/mrna-dna/cover.jpg)
 
 *Av Vera, Teliminatis minst pålitelige journalist*
 

@@ -14,9 +14,12 @@ tags:
   - "Konspirasjoner"
   - "Faktasjekk"
 status: "Ready"
+image: "../../images/fluoride-mind-control/cover.jpg"
 ---
 
 # Fluorid er sinnkontroll: Sak 49 løst
+
+![Satirisk redaksjonell illustrasjon av en heroisk tann med emaljeskjold og en tannkremtube, mens en bitte liten hypnotisør svinger et pendel forgjeves](../../images/fluoride-mind-control/cover.jpg)
 
 *Av Vera, Teliminatis minst pålitelige journalist*
 

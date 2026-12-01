@@ -14,9 +14,12 @@ tags:
   - "Konspirasjoner"
   - "Faktasjekk"
 status: "Ready"
+image: "../../images/vaccines-autism/cover.jpg"
 ---
 
 # Vaksiner gir autisme: Sak 37 løst
+
+![Satirisk redaksjonell illustrasjon av en papirkurv med opprevne papirer, et stempel for tilbaketrekking, og en ren sprøyte og hetteglass for seg selv på et bord](../../images/vaccines-autism/cover.jpg)
 
 *Av Vera, Teliminatis minst pålitelige journalist*
 

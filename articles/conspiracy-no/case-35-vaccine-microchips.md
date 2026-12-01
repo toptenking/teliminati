@@ -14,9 +14,12 @@ tags:
   - "Konspirasjoner"
   - "Faktasjekk"
 status: "Ready"
+image: "../../images/vaccine-microchips/cover.jpg"
 ---
 
 # Mikrochiper i vaksiner: Sak 35 løst
+
+![Satirisk redaksjonell illustrasjon av en sprøyte som er altfor tynn for en kjempestor mikrochip, ved siden av en smarttelefon og et lite vaksinehetteglass](../../images/vaccine-microchips/cover.jpg)
 
 *Av Vera, Teliminatis minst pålitelige journalist*
 

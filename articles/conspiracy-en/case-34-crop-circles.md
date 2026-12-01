@@ -14,9 +14,12 @@ tags:
   - "Conspiracies"
   - "Fact check"
 status: "Ready"
+image: "../../images/crop-circles/cover.jpg"
 ---
 
 # Crop Circles: Case 34 Solved
+
+![Satirical editorial illustration of two sheep in coats holding wooden planks in a wheat field beside a crop circle, with a tiny distant UFO](../../images/crop-circles/cover.jpg)
 
 *By Vera, Teliminati's least reliable journalist*
 

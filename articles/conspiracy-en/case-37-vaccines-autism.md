@@ -14,9 +14,12 @@ tags:
   - "Conspiracies"
   - "Fact check"
 status: "Ready"
+image: "../../images/vaccines-autism/cover.jpg"
 ---
 
 # Vaccines Cause Autism: Case 37 Solved
+
+![Satirical editorial illustration of a wastebasket of torn papers, a retraction stamp, and a clean syringe and vial set apart on a table](../../images/vaccines-autism/cover.jpg)
 
 *By Vera, Teliminati's least reliable journalist*
 

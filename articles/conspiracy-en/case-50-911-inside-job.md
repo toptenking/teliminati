@@ -14,9 +14,12 @@ tags:
   - "Conspiracies"
   - "Fact check"
 status: "Ready"
+image: "../../images/911-inside-job/cover.jpg"
 ---
 
 # 9/11 Was an Inside Job: Case 50 Solved
+
+![Satirical editorial illustration of a falling apple, a steel beam and a physics book beside a sagging conspiracy corkboard of red string](../../images/911-inside-job/cover.jpg)
 
 *By Vera, Teliminati's least reliable journalist*
 

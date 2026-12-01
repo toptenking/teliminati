@@ -14,9 +14,12 @@ tags:
   - "Conspiracies"
   - "Fact check"
 status: "Ready"
+image: "../../images/hiv-cia/cover.jpg"
 ---
 
 # HIV Was Created by the CIA: Case 48 Solved
+
+![Satirical editorial illustration of a family tree with a chimpanzee and a human silhouette, while a spy with a giant stamp stands apart beside an old vial](../../images/hiv-cia/cover.jpg)
 
 *By Vera, Teliminati's least reliable journalist*
 
