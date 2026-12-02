@@ -1,0 +1,289 @@
+{
+  "series": "MISS V — I WAS THERE",
+  "format": "3-panel horizontal 1910 New York Times broadsheet engraving, 1280x720, 16:9, strictly black and white, no text inside the artwork",
+  "status": "Complete local review set. NOT published to teliminati.com.",
+  "track_count_decision": "12 strips total (00–11). La Inquisición and Nobody Expected Me remain one official song/video on missvofficial.com, so they share strip 01. A separate Nobody Expected Me strip would have required fabricated lyrics.",
+  "visual_signature": "The same Miss V face (long wavy dark hair, mole at the left of the mouth, unreadable almost-smile) and the same ornate oval filigree pendant in every century.",
+  "approved_kept_from_samples": [
+    "00-eden.jpg",
+    "01-la-inquisicion.jpg"
+  ],
+  "strips": [
+    {
+      "id": "00",
+      "filename": "00-eden.jpg",
+      "title_no": "Eden (prolog)",
+      "title_en": "Eden (Prologue)",
+      "era_no": "Edens hage, deretter et skriptorium — århundrer senere",
+      "era_en": "The Garden of Eden, then a scriptorium — centuries later",
+      "source_note": "Opening-verse comic, not a published I WAS THERE track. The apple appears in 'We Were There' (The Eternal Witness). The punchline that sin did not arrive with the apple is Steingrim's creative direction, not a published lyric.",
+      "panels": [
+        {
+          "no": "«Ta en bit,» sa jeg. «Det er frukt.»",
+          "en": "“Have a bite,” I said. “It’s fruit.”"
+        },
+        {
+          "no": "Hun bet. Verden gikk videre.",
+          "en": "She bit. The world went on."
+        },
+        {
+          "no": "De kalte det et fall.\nHun kalte det lunsj.",
+          "en": "They called it a fall.\nShe called it lunch."
+        }
+      ]
+    },
+    {
+      "id": "01",
+      "filename": "01-la-inquisicion.jpg",
+      "title_no": "La Inquisición (Nobody Expected Me)",
+      "title_en": "La Inquisición (Nobody Expected Me)",
+      "era_no": "Spania, slutten av 1400-tallet — inkvisisjonen",
+      "era_en": "Spain, late 15th century — the Inquisition",
+      "source_note": "Officially one lyric video and one title on missvofficial.com, so these are not split into two strips. Built only from published fragments (homepage, official lyric-video description and on-screen thumbnail lyrics). Full lyrics are not on lyrics.html.",
+      "panels": [
+        {
+          "no": "De bandt hendene. Låste døren.\nJeg hadde sett slike før.",
+          "en": "They tied my wrists. Locked the door.\nI’d seen their kind before."
+        },
+        {
+          "no": "«Bekjenn,» sa han, «eller møt flammen.»\n«Darling,» sa jeg, «ilden kjenner navnet mitt.»",
+          "en": "“Confess,” he said, “or face the flame.”\n“Darling,” I said, “fire knows my name.”"
+        },
+        {
+          "no": "Hendene hans skalv på siden.\nEn liten mann, i et bur.",
+          "en": "His hands were shaking on the page.\nA little man, inside a cage."
+        }
+      ]
+    },
+    {
+      "id": "02",
+      "filename": "02-roman-rave.jpg",
+      "title_no": "Roman Rave",
+      "title_en": "Roman Rave",
+      "era_no": "Roma, år 80 — Colosseum under keiser Titus",
+      "era_en": "Rome, 80 AD — the Colosseum under Emperor Titus",
+      "source_note": "Full official lyrics and story on missvofficial.com/lyrics.html.",
+      "panels": [
+        {
+          "no": "Han hevdet det var sytten løver.\n«Darling,» sa jeg, «ingen kjenner navnet ditt.»",
+          "en": "He claimed it was seventeen lions.\n“Darling,” I said, “nobody knows your name.”"
+        },
+        {
+          "no": "To hvite hester. En tegning.\nHan mente den store lignet på ham.",
+          "en": "Two white horses. A drawing.\nHe thought the big one looked like him."
+        },
+        {
+          "no": "Løvene overlevde. Opphavsretten gjorde det ikke.\nHan venter fortsatt på statuen.",
+          "en": "The lions survived. The copyright didn’t.\nHe’s still waiting for his statue."
+        }
+      ]
+    },
+    {
+      "id": "03",
+      "filename": "03-the-pearl.jpg",
+      "title_no": "The Pearl",
+      "title_en": "The Pearl",
+      "era_no": "Alexandria, 41 f.Kr. — Kleopatra og Marcus Antonius",
+      "era_en": "Alexandria, 41 BC — Cleopatra and Mark Antony",
+      "source_note": "Full official lyrics and story on missvofficial.com/lyrics.html.",
+      "panels": [
+        {
+          "no": "«La ham vinne,» hvisket jeg.\n«Bare se,» sa hun.",
+          "en": "“Darling, let him win,” I whispered.\n“Just watch,” she said."
+        },
+        {
+          "no": "«Du er gal,» sa jeg. «Den er verd en by.»\nHun smilte og drakk.",
+          "en": "“You’re mad,” I said. “It’s worth a city.”\nShe smiled and drank."
+        },
+        {
+          "no": "Hun slukte en formue.\nHan slukte stoltheten.\nHistorien kalte HENNE ødsel.\nTypisk.",
+          "en": "She swallowed a fortune.\nHe swallowed his pride.\nHistory called HER extravagant.\nTypical."
+        }
+      ]
+    },
+    {
+      "id": "04",
+      "filename": "04-sign-it-johnny.jpg",
+      "title_no": "Sign It, Johnny",
+      "title_en": "Sign It, Johnny",
+      "era_no": "Runnymede, England, 1215 — kong Johan og Magna Carta",
+      "era_en": "Runnymede, England, 1215 — King John and Magna Carta",
+      "source_note": "Full official lyrics and story on missvofficial.com/lyrics.html.",
+      "panels": [
+        {
+          "no": "Han trodde han eide landet.\nJeg tok med en stol.",
+          "en": "He thought he owned the country.\nI brought a chair."
+        },
+        {
+          "no": "«Hva skjer om jeg nekter?»\n«Se bak deg.»",
+          "en": "“What happens if I refuse?”\n“Look behind you.”"
+        },
+        {
+          "no": "Han brukte segl.\nKlarte ikke å skrive navnet sitt på fakturaen.\nTypisk ledelse.",
+          "en": "He used a seal.\nCouldn’t write his name on the invoice.\nTypical management."
+        }
+      ]
+    },
+    {
+      "id": "05",
+      "filename": "05-jeanne-darc.jpg",
+      "title_no": "Jeanne d’Arc",
+      "title_en": "Jeanne d’Arc",
+      "era_no": "Frankrike, 1429–1431 — Orléans og Rouen",
+      "era_en": "France, 1429–1431 — Orléans and Rouen",
+      "source_note": "Full official lyrics and story on missvofficial.com/lyrics.html.",
+      "panels": [
+        {
+          "no": "En jente sa at Gud talte til henne.\nJeg spurte: «Og kan han bruke sverd?»",
+          "en": "A girl told me God was speaking to her.\nI asked: “And can he handle a sword?”"
+        },
+        {
+          "no": "Gud ga henne visjoner.\nJeg lærte henne å slå.",
+          "en": "God gave her visions.\nI taught her how to throw a punch."
+        },
+        {
+          "no": "Nitten år.\nFem århundrer før ledelsen tok selvkritikk.\nTypisk.",
+          "en": "Nineteen years old.\nFive centuries for management to catch up.\nTypical."
+        }
+      ]
+    },
+    {
+      "id": "06",
+      "filename": "06-a-linha.jpg",
+      "title_no": "A Linha",
+      "title_en": "A Linha",
+      "era_no": "Tordesillas, 1494 — Spania og Portugal deler verden",
+      "era_en": "Tordesillas, 1494 — Spain and Portugal divide the world",
+      "source_note": "Full official lyrics and story on missvofficial.com/lyrics.html.",
+      "panels": [
+        {
+          "no": "To konger. Ett kart.\nIngen av dem visste hvor de var.\nJeg ba om vin.",
+          "en": "Two kingdoms. One map.\nNeither knew where they were.\nI ordered wine."
+        },
+        {
+          "no": "Jeg flyttet linjalen. Bare litt.\n«Værsågod, herrer. En kopp til?»",
+          "en": "I moved the ruler. Just a little.\n“There you go, gentlemen. Another glass?”"
+        },
+        {
+          "no": "«Og hvem eier fisken?»\n«Gud,» sa presten.\n«Hvorfor inviterte dere ham ikke?»",
+          "en": "“And who owns the fish?”\n“God,” he said.\n“Then why didn’t you invite him?”"
+        }
+      ]
+    },
+    {
+      "id": "07",
+      "filename": "07-the-queen-doesnt-kneel.jpg",
+      "title_no": "The Queen Doesn’t Kneel",
+      "title_en": "The Queen Doesn’t Kneel",
+      "era_no": "Luanda, 1622 — dronning Nzinga og den portugisiske guvernøren",
+      "era_en": "Luanda, 1622 — Queen Nzinga and the Portuguese governor",
+      "source_note": "Full official lyrics and story on missvofficial.com/lyrics.html.",
+      "panels": [
+        {
+          "no": "De inviterte en dronning.\nGlemte stolen.",
+          "en": "They invited a queen.\nForgot the chair."
+        },
+        {
+          "no": "Hun argumenterte ikke.",
+          "en": "She didn’t argue."
+        },
+        {
+          "no": "«Er hun alltid sånn?»\n«Bare når hun er våken.»",
+          "en": "“Is she always like this?”\n“Only when she’s awake.”"
+        }
+      ]
+    },
+    {
+      "id": "08",
+      "filename": "08-las-caras.jpg",
+      "title_no": "Las Caras",
+      "title_en": "Las Caras",
+      "era_no": "Bélmez de la Moraleda, Spania, 1971 — ansiktene i kjøkkengulvet",
+      "era_en": "Bélmez de la Moraleda, Spain, 1971 — the faces on the kitchen floor",
+      "source_note": "Full official lyrics and story on missvofficial.com/lyrics.html.",
+      "panels": [
+        {
+          "no": "Ansikter i kjøkkengulvet.\nAlle ropte: «Et mirakel!»\nJeg sa: «Å nei. Ikke igjen.»",
+          "en": "Faces appeared on the floor.\nEveryone shouted: “A miracle!”\nI said: “Oh no. Not again.”"
+        },
+        {
+          "no": "«Er dette djevelens verk?»\n«Nei. Djevelen tegner mye bedre.»",
+          "en": "“Is this the devil’s work?”\n“No. The devil draws much better.”"
+        },
+        {
+          "no": "Femti år med granskning. Ingen svar.\nJeg har fotografiene.\nOg whiskyregningen.",
+          "en": "Fifty years of investigations. No answers.\nI have the photographs.\nAnd the whisky bill."
+        }
+      ]
+    },
+    {
+      "id": "09",
+      "filename": "09-la-donna.jpg",
+      "title_no": "La Donna",
+      "title_en": "La Donna",
+      "era_no": "Babylon, ca. 3000 f.Kr. — og et velværeretrett i dag",
+      "era_en": "Babylon, c. 3000 BC — and a wellness retreat today",
+      "source_note": "Full official lyrics and story on missvofficial.com/lyrics.html.",
+      "panels": [
+        {
+          "no": "Hun spurte hvordan hun skulle finne seg selv.\nJeg ba henne slutte å lete. Hun sto jo der.",
+          "en": "She asked me how to find herself.\nI told her to stop looking. She was standing right there."
+        },
+        {
+          "no": "Femten hundre euro. For å puste.",
+          "en": "Fifteen hundred euros. To breathe."
+        },
+        {
+          "no": "Fem tusen år. Samme gamle butikk.\nBare røkelsen som har blitt dyrere.\nOg mennene har fått bedre nettsider.",
+          "en": "Five thousand years. The same old business.\nOnly the incense costs more.\nAnd the men have better websites."
+        }
+      ]
+    },
+    {
+      "id": "10",
+      "filename": "10-shovel.jpg",
+      "title_no": "Shovel",
+      "title_en": "Shovel",
+      "era_no": "I dag — en pub, natten Bréanainn husket",
+      "era_en": "Today — a pub, the night Bréanainn remembered",
+      "source_note": "Full official lyrics and story on missvofficial.com/lyrics.html.",
+      "panels": [
+        {
+          "no": "Han sparket opp døra.\nFem tusen år av gangen.",
+          "en": "He kicked the pub door wide.\nFive thousand years, all at once."
+        },
+        {
+          "no": "«AI skal redde dere alle!»\n«Da går vi ut,» sa han.",
+          "en": "“AI will save you all!”\n“Then step outside,” he said."
+        },
+        {
+          "no": "«Hvem betaler for den veggen?»\n«Spør chatboten,» sa han.",
+          "en": "“Who’s paying for that?”\n“Ask the chatbot,” he said."
+        }
+      ]
+    },
+    {
+      "id": "11",
+      "filename": "11-welcome-to-the-club.jpg",
+      "title_no": "Welcome to the Club, Old Friend",
+      "title_en": "Welcome to the Club, Old Friend",
+      "era_no": "I dag — morgenen deretter, fem tusen år for sent",
+      "era_en": "Today — the morning after, five thousand years too late",
+      "source_note": "Full official lyrics and story on missvofficial.com/lyrics.html.",
+      "panels": [
+        {
+          "no": "Han ringte og sa at noe var galt.\nHan hadde levd altfor lenge.",
+          "en": "He called and said something was wrong.\nHe’d been alive for far too long."
+        },
+        {
+          "no": "Fem tusen år.\nOg de hadde ventet.",
+          "en": "Five thousand years.\nAnd they had been waiting."
+        },
+        {
+          "no": "Etter fem tusen år med visdom...\nble de likevel ikke enige om hvem som skulle spandere.",
+          "en": "And after five thousand years of wisdom...\nthey still couldn’t agree who was buying the drinks."
+        }
+      ]
+    }
+  ]
+}
