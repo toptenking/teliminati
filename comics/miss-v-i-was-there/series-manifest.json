@@ -3,7 +3,7 @@
   "format": "3-panel horizontal 1910 New York Times broadsheet engraving, 1280x720, 16:9, strictly black and white, no text inside the artwork",
   "status": "Complete local review set. NOT published to teliminati.com.",
   "track_count_decision": "12 strips total (00–11). La Inquisición and Nobody Expected Me remain one official song/video on missvofficial.com, so they share strip 01. A separate Nobody Expected Me strip would have required fabricated lyrics.",
-  "visual_signature": "The same Miss V face (long wavy dark hair, mole at the left of the mouth, unreadable almost-smile) and the same ornate oval filigree pendant in every century.",
+  "visual_signature": "The same Miss V face (long wavy dark hair, mole at the left of the mouth, unreadable almost-smile) and the same ornate oval filigree pendant in every century. | 2026-12-03: crisp crimson (#E00010) on Miss V's lips in every panel and on one comic prop per strip; broader slapstick comedy.",
   "approved_kept_from_samples": [
     "00-eden.jpg",
     "01-la-inquisicion.jpg"
@@ -30,7 +30,8 @@
           "no": "De kalte det et fall.\nHun kalte det lunsj.",
           "en": "They called it a fall.\nShe called it lunch."
         }
-      ]
+      ],
+      "album": "I Was There"
     },
     {
       "id": "01",
@@ -53,7 +54,8 @@
           "no": "Han skrev alt ned. Rolig.\nBlekk falmer. Det gjør ikke jeg.",
           "en": "He wrote it all down. Calmly.\nInk fades. I don’t."
         }
-      ]
+      ],
+      "album": "La Inquisición (I Remember It Differently)"
     },
     {
       "id": "02",
@@ -76,7 +78,8 @@
           "no": "To tusen år senere beholdt franskmennene royaltyene.\nHan beholdt sokkelen.",
           "en": "Two thousand years later, the French kept the royalties.\nHe kept the plinth."
         }
-      ]
+      ],
+      "album": "I Was There"
     },
     {
       "id": "03",
@@ -99,7 +102,8 @@
           "no": "Hun drakk en formue.\nHan surmulte gratis.",
           "en": "She drank a fortune.\nHe sulked for free."
         }
-      ]
+      ],
+      "album": "I Was There"
     },
     {
       "id": "04",
@@ -122,7 +126,8 @@
           "no": "Han brukte segl.\nKlarte ikke engang å skrive navnet sitt på fakturaen.",
           "en": "He used a seal.\nCouldn’t even write his name on the invoice."
         }
-      ]
+      ],
+      "album": "I Was There"
     },
     {
       "id": "05",
@@ -145,7 +150,8 @@
           "no": "Nitten år da de brente henne.\nHelgenkåret i 1920. Saksbehandlingen tok tid.",
           "en": "Nineteen when they burned her.\nSainted in 1920. The paperwork was slow."
         }
-      ]
+      ],
+      "album": "I Was There"
     },
     {
       "id": "06",
@@ -168,7 +174,8 @@
           "no": "«Og hvem eier fisken?»\n«Gud,» sa presten.\n«Hvorfor inviterte dere ham ikke?»",
           "en": "“And who owns the fish?”\n“God,” he said.\n“Then why didn’t you invite him?”"
         }
-      ]
+      ],
+      "album": "I Was There"
     },
     {
       "id": "07",
@@ -191,7 +198,8 @@
           "no": "«Er hun alltid sånn?»\n«Bare når hun er våken.»",
           "en": "“Is she always like this?”\n“Only when she’s awake.”"
         }
-      ]
+      ],
+      "album": "I Was There"
     },
     {
       "id": "08",
@@ -214,7 +222,8 @@
           "no": "Femti år med eksperter. Ingen svar.\nJeg tok vare på whiskyregningen.",
           "en": "Fifty years of experts. No answers.\nI kept the whisky bill."
         }
-      ]
+      ],
+      "album": "I Was There"
     },
     {
       "id": "09",
@@ -237,7 +246,8 @@
           "no": "Samme tempel. Ny nettside.\nBare røkelsen har blitt dyrere.",
           "en": "Same temple. New website.\nOnly the incense costs more."
         }
-      ]
+      ],
+      "album": "I Was There"
     },
     {
       "id": "10",
@@ -260,7 +270,8 @@
           "no": "«Hvem betaler for den veggen?»\n«Spør chatboten,» sa han.",
           "en": "“Who’s paying for that?”\n“Ask the chatbot,” he said."
         }
-      ]
+      ],
+      "album": "I Was There"
     },
     {
       "id": "11",
@@ -282,6 +293,367 @@
         {
           "no": "Tre udødelige. Én regning.\nJeg lot dem beholde timeglasset.",
           "en": "Three immortals. One bill.\nI left them the hourglass."
+        }
+      ],
+      "album": "I Was There"
+    },
+    {
+      "id": "12-we-were-there",
+      "filename": "12-we-were-there.jpg",
+      "title_en": "We Were There",
+      "title_no": "We Were There",
+      "album": "The Eternal Witness",
+      "era_en": "Everywhere — from Giza to Roswell",
+      "era_no": "Overalt — fra Giza til Roswell",
+      "source_note": "Generated with Grok Imagine 2026-12-03; captions by Claude. Text kept out of the artwork.",
+      "panels": [
+        {
+          "en": "Giza. He showed me forty pages of plans.\nI drew him a triangle.",
+          "no": "Giza. Han viste meg førti sider med planer.\nJeg tegnet en trekant til ham."
+        },
+        {
+          "en": "Every throne had a chair behind it.\nUsually mine.",
+          "no": "Hver trone hadde en stol bak seg.\nSom regel min."
+        },
+        {
+          "en": "Roswell, 1947. Officially a weather balloon.\nIt ordered a cappuccino.",
+          "no": "Roswell, 1947. Offisielt en værballong.\nDen bestilte cappuccino."
+        }
+      ]
+    },
+    {
+      "id": "13-lux",
+      "filename": "13-lux.jpg",
+      "title_en": "Lux",
+      "title_no": "Lux",
+      "album": "The Eternal Witness",
+      "era_en": "Timeless — ab initio",
+      "era_no": "Tidløst — ab initio",
+      "source_note": "Generated with Grok Imagine 2026-12-03; captions by Claude. Text kept out of the artwork.",
+      "panels": [
+        {
+          "en": "Before kings, there was fire.\nAnd a man explaining it to me.",
+          "no": "Før kongene fantes ilden.\nOg en mann som forklarte den for meg."
+        },
+        {
+          "en": "The monks copied everything.\nSome of them in their sleep.",
+          "no": "Munkene kopierte alt.\nNoen av dem i søvne."
+        },
+        {
+          "en": "Nothing is ever forgotten.\nIt’s just filed.",
+          "no": "Ingenting blir glemt.\nDet blir bare arkivert."
+        }
+      ]
+    },
+    {
+      "id": "14-el-ojo",
+      "filename": "14-el-ojo.jpg",
+      "title_en": "El Ojo",
+      "title_no": "El Ojo",
+      "album": "The Eternal Witness",
+      "era_en": "Spain, 1492 — the Inquisition",
+      "era_no": "Spania, 1492 — inkvisisjonen",
+      "source_note": "Generated with Grok Imagine 2026-12-03; captions by Claude. Text kept out of the artwork.",
+      "panels": [
+        {
+          "en": "1492. Everyone knew the way to India.\nEveryone.",
+          "no": "1492. Alle visste veien til India.\nAlle."
+        },
+        {
+          "en": "Everyone watched everyone.\nNobody watched the inquisitor. Except me.",
+          "no": "Alle overvåket alle.\nIngen overvåket inkvisitoren. Unntatt meg."
+        },
+        {
+          "en": "The eye never sleeps.\nIt just keeps receipts.",
+          "no": "Øyet sover aldri.\nDet tar bare vare på kvitteringene."
+        }
+      ]
+    },
+    {
+      "id": "15-seven-gates",
+      "filename": "15-seven-gates.jpg",
+      "title_en": "Seven Gates",
+      "title_no": "Seven Gates",
+      "album": "The Eternal Witness",
+      "era_en": "Babylon — Inanna’s descent to the underworld",
+      "era_no": "Babylon — Inannas ferd til underverdenen",
+      "source_note": "Generated with Grok Imagine 2026-12-03; captions by Claude. Text kept out of the artwork.",
+      "panels": [
+        {
+          "en": "Gate one. The bouncer took the crown.",
+          "no": "Port én. Dørvakten tok kronen."
+        },
+        {
+          "en": "By gate seven the coat check was full.\nI held the door.",
+          "no": "Ved port sju var garderoben full.\nJeg holdt døren."
+        },
+        {
+          "en": "They took everything.\nShe walked out with better posture.",
+          "no": "De tok alt.\nHun gikk ut med bedre holdning."
+        }
+      ]
+    },
+    {
+      "id": "16-miss-v",
+      "filename": "16-miss-v.jpg",
+      "title_en": "Miss V",
+      "title_no": "Miss V",
+      "album": "The Eternal Witness",
+      "era_en": "Spain — Córdoba, León, Toledo — before Adam",
+      "era_no": "Spania — Córdoba, León, Toledo — før Adam",
+      "source_note": "Generated with Grok Imagine 2026-12-03; captions by Claude. Text kept out of the artwork.",
+      "panels": [
+        {
+          "en": "Every María had a mother.\nFollow the line back far enough.",
+          "no": "Hver María hadde en mor.\nFølg rekken langt nok bakover."
+        },
+        {
+          "en": "The Church tidied me out of the records.\nVery tidily.",
+          "no": "Kirken ryddet meg ut av protokollene.\nSvært ryddig."
+        },
+        {
+          "en": "I was here before Adam.\nHe hid behind the tree. I kept the chair.",
+          "no": "Jeg var her før Adam.\nHan gjemte seg bak treet. Jeg beholdt stolen."
+        }
+      ]
+    },
+    {
+      "id": "17-the-ballad-of-breanainn",
+      "filename": "17-the-ballad-of-breanainn.jpg",
+      "title_en": "The Ballad of Bréanainn",
+      "title_no": "The Ballad of Bréanainn",
+      "album": "The Eternal Witness",
+      "era_en": "Ireland — before the kings, and a Dublin pub today",
+      "era_no": "Irland — før kongene, og en pub i Dublin i dag",
+      "source_note": "Generated with Grok Imagine 2026-12-03; captions by Claude. Text kept out of the artwork.",
+      "panels": [
+        {
+          "en": "He drank with kings.\nThe kings didn’t last.",
+          "no": "Han drakk med konger.\nKongene holdt ikke."
+        },
+        {
+          "en": "Sailed with saints.\nCooked breakfast on a whale.",
+          "no": "Seilte med helgener.\nStekte frokost på en hval."
+        },
+        {
+          "en": "Today he remembers none of it.\nWe’re not telling him.",
+          "no": "I dag husker han ingenting.\nVi sier det ikke til ham."
+        }
+      ]
+    },
+    {
+      "id": "18-the-signal",
+      "filename": "18-the-signal.jpg",
+      "title_en": "The Signal",
+      "title_no": "The Signal",
+      "album": "The Eternal Witness",
+      "era_en": "Bethlehem — two thousand years ago",
+      "era_no": "Betlehem — for to tusen år siden",
+      "source_note": "Generated with Grok Imagine 2026-12-03; captions by Claude. Text kept out of the artwork.",
+      "panels": [
+        {
+          "en": "A star. Three strangers. No map.\nSomeone had to point.",
+          "no": "En stjerne. Tre fremmede. Ingen kart.\nNoen måtte peke."
+        },
+        {
+          "en": "No room at the inn.\nThere was. He just didn’t like the donkey.",
+          "no": "Ikke plass i herberget.\nDet var det. Han likte bare ikke eselet."
+        },
+        {
+          "en": "Gold, frankincense and myrrh.\nI brought the nappies.",
+          "no": "Gull, røkelse og myrra.\nJeg tok med bleiene."
+        }
+      ]
+    },
+    {
+      "id": "19-aphrodite",
+      "filename": "19-aphrodite.jpg",
+      "title_en": "Aphrodite",
+      "title_no": "Aphrodite",
+      "album": "The Eternal Witness",
+      "era_en": "Cyprus and Troy — the age of the gods",
+      "era_no": "Kypros og Troja — gudenes tid",
+      "source_note": "Generated with Grok Imagine 2026-12-03; captions by Claude. Text kept out of the artwork.",
+      "panels": [
+        {
+          "en": "She rose from the sea off Cyprus.\nI brought the towel.",
+          "no": "Hun steg opp av havet ved Kypros.\nJeg tok med håndkleet."
+        },
+        {
+          "en": "Married to the blacksmith.\nKisses for the god of war.",
+          "no": "Gift med smeden.\nKyss til krigsguden."
+        },
+        {
+          "en": "Paris brought the apple to the wrong woman.\nA thousand ships sailed anyway.",
+          "no": "Paris ga eplet til feil kvinne.\nTusen skip seilte likevel."
+        }
+      ]
+    },
+    {
+      "id": "20-i-remember-it-differently",
+      "filename": "20-i-remember-it-differently.jpg",
+      "title_en": "I Remember It Differently",
+      "title_no": "I Remember It Differently",
+      "album": "I Remember It Differently",
+      "era_en": "Today — and every other day",
+      "era_no": "I dag — og alle andre dager",
+      "source_note": "Generated with Grok Imagine 2026-12-03; captions by Claude. Text kept out of the artwork.",
+      "panels": [
+        {
+          "en": "“Unprecedented,” said the news.\nThey said that in Babylon too.",
+          "no": "«Enestående,» sa nyhetene.\nDet sa de i Babylon også."
+        },
+        {
+          "en": "Every age says this time is different.\nI used to think so too.",
+          "no": "Hver tid sier at denne gangen er annerledes.\nDet trodde jeg også en gang."
+        },
+        {
+          "en": "Same men. Same announcement.\nBetter microphone.",
+          "no": "Samme menn. Samme kunngjøring.\nBedre mikrofon."
+        }
+      ]
+    },
+    {
+      "id": "21-the-hat",
+      "filename": "21-the-hat.jpg",
+      "title_en": "The Hat",
+      "title_no": "The Hat",
+      "album": "I Remember It Differently",
+      "era_en": "España, 1588 — the Armada",
+      "era_no": "España, 1588 — Armadaen",
+      "source_note": "Generated with Grok Imagine 2026-12-03; captions by Claude. Text kept out of the artwork.",
+      "panels": [
+        {
+          "en": "España, 1588.\nNice hat, admiral.",
+          "no": "España, 1588.\nFin hatt, admiral."
+        },
+        {
+          "en": "“God is on our side.”\nNobody told the wind.",
+          "no": "«Gud er på vår side.»\nIngen sa det til vinden."
+        },
+        {
+          "en": "The hat made it home.\nThe fleet didn’t. Start with the hat.",
+          "no": "Hatten kom seg hjem.\nFlåten gjorde ikke det. Begynn med hatten."
+        }
+      ]
+    },
+    {
+      "id": "22-balcony",
+      "filename": "22-balcony.jpg",
+      "title_en": "Balcony",
+      "title_no": "Balcony",
+      "album": "I Remember It Differently",
+      "era_en": "Madrid, 2 May 1808",
+      "era_no": "Madrid, 2. mai 1808",
+      "source_note": "Generated with Grok Imagine 2026-12-03; captions by Claude. Text kept out of the artwork.",
+      "panels": [
+        {
+          "en": "The officer told me to close the balcony.\nHe was very specific.",
+          "no": "Offiseren ba meg lukke balkongen.\nHan var svært presis."
+        },
+        {
+          "en": "I closed it.\nMadrid opened all the others.",
+          "no": "Jeg lukket den.\nMadrid åpnet alle de andre."
+        },
+        {
+          "en": "He came for Spain.\nHe left with a geranium.",
+          "no": "Han kom for å ta Spania.\nHan dro med en geranium."
+        }
+      ]
+    },
+    {
+      "id": "23-la-joconde",
+      "filename": "23-la-joconde.jpg",
+      "title_en": "La Joconde",
+      "title_no": "La Joconde",
+      "album": "I Remember It Differently",
+      "era_en": "Paris, the Louvre, August 1911",
+      "era_no": "Paris, Louvre, august 1911",
+      "source_note": "Generated with Grok Imagine 2026-12-03; captions by Claude. Text kept out of the artwork.",
+      "panels": [
+        {
+          "en": "Paris, 1911. The guard was sleeping.\nShe needed a little air.",
+          "no": "Paris, 1911. Vakten sov.\nHun trengte litt luft."
+        },
+        {
+          "en": "More people came to see the empty wall\nthan ever came to see her.",
+          "no": "Flere kom for å se den tomme veggen\nenn som noen gang kom for å se henne."
+        },
+        {
+          "en": "Two years in Florence.\nEven the waiter wanted a toast.",
+          "no": "To år i Firenze.\nSelv kelneren ville skåle."
+        }
+      ]
+    },
+    {
+      "id": "24-red-phone",
+      "filename": "24-red-phone.jpg",
+      "title_en": "Red Phone",
+      "title_no": "Red Phone",
+      "album": "I Remember It Differently",
+      "era_en": "The Moon and Houston, July 1969",
+      "era_no": "Månen og Houston, juli 1969",
+      "source_note": "Generated with Grok Imagine 2026-12-03; captions by Claude. Text kept out of the artwork.",
+      "panels": [
+        {
+          "en": "Houston, 1969.\nThe red phone rang.",
+          "no": "Houston, 1969.\nDen røde telefonen ringte."
+        },
+        {
+          "en": "“Your boys have found my front door.\nAsk them to wipe their feet.”",
+          "no": "«Guttene deres har funnet inngangsdøren min.\nBe dem tørke av seg på beina.»"
+        },
+        {
+          "en": "One small step for man.\nI’d been there for ages.",
+          "no": "Et lite steg for et menneske.\nJeg hadde vært der i evigheter."
+        }
+      ]
+    },
+    {
+      "id": "25-the-key",
+      "filename": "25-the-key.jpg",
+      "title_en": "The Key",
+      "title_no": "The Key",
+      "album": "I Remember It Differently",
+      "era_en": "Berlin, November 1989",
+      "era_no": "Berlin, november 1989",
+      "source_note": "Generated with Grok Imagine 2026-12-03; captions by Claude. Text kept out of the artwork.",
+      "panels": [
+        {
+          "en": "Berlin, 1989.\nI kept the key for twenty-eight years.",
+          "no": "Berlin, 1989.\nJeg tok vare på nøkkelen i tjueåtte år."
+        },
+        {
+          "en": "I’d imagined the way so often.\nI forgot how short it was.",
+          "no": "Jeg hadde sett for meg veien så ofte.\nJeg glemte hvor kort den var."
+        },
+        {
+          "en": "There was a new name on the bell.\nI brought the wine anyway.",
+          "no": "Det sto et nytt navn på ringeklokken.\nJeg tok med vinen likevel."
+        }
+      ]
+    },
+    {
+      "id": "26-que-hombre",
+      "filename": "26-que-hombre.jpg",
+      "title_en": "Qué hombre",
+      "title_no": "Qué hombre",
+      "album": "I Remember It Differently",
+      "era_en": "Today — a house in Spain",
+      "era_no": "I dag — et hus i Spania",
+      "source_note": "Generated with Grok Imagine 2026-12-03; captions by Claude. Text kept out of the artwork.",
+      "panels": [
+        {
+          "en": "“Who’s the man of the house?”\nOdd. The house is in my name.",
+          "no": "«Hvem er mannen i huset?»\nRart. Huset står i mitt navn."
+        },
+        {
+          "en": "Three laps round the block.\nHe calls it looking for parking.",
+          "no": "Tre runder rundt kvartalet.\nHan kaller det å lete etter parkering."
+        },
+        {
+          "en": "Go on, darling, you can cry.\nAnd leave the keys.",
+          "no": "Bare gråt, kjære.\nOg legg igjen nøklene."
         }
       ]
     }
