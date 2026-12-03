@@ -336,8 +336,8 @@
           "no": "Før kongene fantes ilden.\nOg en mann som forklarte den for meg."
         },
         {
-          "en": "The monks copied everything.\nSome of them in their sleep.",
-          "no": "Munkene kopierte alt.\nNoen av dem i søvne."
+          "en": "The monks copied everything.\nI kept them awake.",
+          "no": "Munkene kopierte alt.\nJeg holdt dem våkne."
         },
         {
           "en": "Nothing is ever forgotten.\nIt’s just filed.",
@@ -377,7 +377,7 @@
       "album": "The Eternal Witness",
       "era_en": "Babylon — Inanna’s descent to the underworld",
       "era_no": "Babylon — Inannas ferd til underverdenen",
-      "source_note": "Generated with Grok Imagine 2026-12-03; captions by Claude. Text kept out of the artwork.",
+      "source_note": "Generated with Grok Imagine 2026-12-03; captions by Claude. Text kept out of the artwork. | 2026-12-03 fix (Grok Imagine edit): Inanna redrawn as a distinct figure (light braided hair, pale robe) in all three panels; the bouncer now lifts the crown.",
       "panels": [
         {
           "en": "Gate one. The bouncer took the crown.",
@@ -425,7 +425,7 @@
       "album": "The Eternal Witness",
       "era_en": "Ireland — before the kings, and a Dublin pub today",
       "era_no": "Irland — før kongene, og en pub i Dublin i dag",
-      "source_note": "Generated with Grok Imagine 2026-12-03; captions by Claude. Text kept out of the artwork.",
+      "source_note": "Generated with Grok Imagine 2026-12-03; captions by Claude. Text kept out of the artwork. | 2026-12-03 fix (Grok Imagine edit): blurred patch in panel 3 replaced with pub shelves.",
       "panels": [
         {
           "en": "He drank with kings.\nThe kings didn’t last.",
@@ -449,7 +449,7 @@
       "album": "The Eternal Witness",
       "era_en": "Bethlehem — two thousand years ago",
       "era_no": "Betlehem — for to tusen år siden",
-      "source_note": "Generated with Grok Imagine 2026-12-03; captions by Claude. Text kept out of the artwork.",
+      "source_note": "Generated with Grok Imagine 2026-12-03; captions by Claude. Text kept out of the artwork. | 2026-12-03 fix (Grok Imagine edit): blurred patches in panels 1 and 2 replaced with artwork.",
       "panels": [
         {
           "en": "A star. Three strangers. No map.\nSomeone had to point.",
@@ -473,7 +473,7 @@
       "album": "The Eternal Witness",
       "era_en": "Cyprus and Troy — the age of the gods",
       "era_no": "Kypros og Troja — gudenes tid",
-      "source_note": "Generated with Grok Imagine 2026-12-03; captions by Claude. Text kept out of the artwork.",
+      "source_note": "Generated with Grok Imagine 2026-12-03; captions by Claude. Text kept out of the artwork. | 2026-12-03 fix (Grok Imagine edit): Paris in panel 3 redrawn as a young adult shepherd prince instead of a child.",
       "panels": [
         {
           "en": "She rose from the sea off Cyprus.\nI brought the towel.",
@@ -497,7 +497,7 @@
       "album": "I Remember It Differently",
       "era_en": "Today — and every other day",
       "era_no": "I dag — og alle andre dager",
-      "source_note": "Generated with Grok Imagine 2026-12-03; captions by Claude. Text kept out of the artwork.",
+      "source_note": "Generated with Grok Imagine 2026-12-03; captions by Claude. Text kept out of the artwork. | 2026-12-03 fix (Grok Imagine edit): blurred patch over Miss V's face in panel 3 replaced with a clean folded newspaper.",
       "panels": [
         {
           "en": "“Unprecedented,” said the news.\nThey said that in Babylon too.",
@@ -569,7 +569,7 @@
       "album": "I Remember It Differently",
       "era_en": "Paris, the Louvre, August 1911",
       "era_no": "Paris, Louvre, august 1911",
-      "source_note": "Generated with Grok Imagine 2026-12-03; captions by Claude. Text kept out of the artwork.",
+      "source_note": "Generated with Grok Imagine 2026-12-03; captions by Claude. Text kept out of the artwork. | 2026-12-03: panel 3 corrected — Peruggia hid the painting in Paris for two years; it surfaced in Florence in December 1913.",
       "panels": [
         {
           "en": "Paris, 1911. The guard was sleeping.\nShe needed a little air.",
@@ -580,8 +580,8 @@
           "no": "Flere kom for å se den tomme veggen\nenn som noen gang kom for å se henne."
         },
         {
-          "en": "Two years in Florence.\nEven the waiter wanted a toast.",
-          "no": "To år i Firenze.\nSelv kelneren ville skåle."
+          "en": "Two years under a bed in Paris. Then Florence.\nEven the waiter wanted a toast.",
+          "no": "To år under en seng i Paris. Så Firenze.\nSelv kelneren ville skåle."
         }
       ]
     },
@@ -593,7 +593,7 @@
       "album": "I Remember It Differently",
       "era_en": "The Moon and Houston, July 1969",
       "era_no": "Månen og Houston, juli 1969",
-      "source_note": "Generated with Grok Imagine 2026-12-03; captions by Claude. Text kept out of the artwork.",
+      "source_note": "Generated with Grok Imagine 2026-12-03; captions by Claude. Text kept out of the artwork. | 2026-12-03 fix (Grok Imagine edit): blurred patch in panel 1 replaced; devil horns removed from the flight controllers.",
       "panels": [
         {
           "en": "Houston, 1969.\nThe red phone rang.",
@@ -617,7 +617,7 @@
       "album": "I Remember It Differently",
       "era_en": "Berlin, November 1989",
       "era_no": "Berlin, november 1989",
-      "source_note": "Generated with Grok Imagine 2026-12-03; captions by Claude. Text kept out of the artwork.",
+      "source_note": "Generated with Grok Imagine 2026-12-03; captions by Claude. Text kept out of the artwork. | 2026-12-03 fix (Grok Imagine edit): blank placard in panel 1 replaced with the Berlin night crowd.",
       "panels": [
         {
           "en": "Berlin, 1989.\nI kept the key for twenty-eight years.",
