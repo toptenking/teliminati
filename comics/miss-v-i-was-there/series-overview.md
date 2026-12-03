@@ -1,5 +1,8 @@
 # MISS V — I WAS THERE
 
+> **Revidert 2026-12-03:** Tekstene i `series-manifest.json` er gjeldende. Nye panel-tekster for Roman Rave, Las Caras, La Inquisición p3, The Pearl p3, Sign It Johnny p3, Jeanne p3, La Donna p3 (Ur, ca. 1800 f.Kr.), Shovel p1 og Welcome p2–3. Kiwien er fjernet fra Eden panel 2. Tekster i denne oversikten under kan være utdaterte.
+
+
 Lokal gjennomgangsmappe for den ferdige 1910-broadsheet-serien. **Ikke publisert** til teliminati.com.
 
 **Format:** Tre paneler, vannrett, 1280×720, 16:9. Penn-og-blekk / tresnitt, skravering, gammelt avispapir. Strengt svart-hvitt. Ingen tekst i bildene. Samme Miss V-ansikt og samme ovale filigransmykke i hver tidsalder.
