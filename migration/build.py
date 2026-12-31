@@ -138,6 +138,8 @@ with tempfile.TemporaryDirectory() as folder:
         lang=route.split('/')[1]
         doc=BeautifulSoup(page.read_text('utf8'),'html.parser')
         for tag in doc.select('link[rel=preload],link[rel=preconnect],link[rel=manifest],base'): tag.decompose()
+        for tag in doc.select('link[rel=icon],link[rel=apple-touch-icon]'):
+            if tag.get('href','').startswith('/'): tag['href']=origin+tag['href']
         for tag in doc.select('[srcset]'): del tag['srcset']
         for tag in doc.select('[src],[poster],a[href],link[rel=stylesheet],form'):
             for key in ('src','poster','href','action'):
@@ -155,10 +157,9 @@ with tempfile.TemporaryDirectory() as folder:
                 field['name']='q'
                 form['method']='get'
                 form['action']=prefix+'/'+lang+'/search'
-        if route.endswith('/search'):
-            js=doc.new_tag('script',src=prefix+'/search.js',defer='')
-            doc.body.append(js)
-        else:
+        js=doc.new_tag('script',src=prefix+'/search.js',defer='')
+        doc.body.append(js)
+        if not route.endswith('/search'):
             main=doc.find('article') or doc.find('main') or doc.body
             catalog[lang].append([route,doc.h1.get_text(' ',strip=True),main.get_text(' ',strip=True)])
         emit(route,'text/html',str(doc))
@@ -167,6 +168,8 @@ with tempfile.TemporaryDirectory() as folder:
     emit('/robots.txt','text/plain','User-agent: *\nDisallow: /\n')
     emit('/sitemap.xml','application/xml',xml.content)
     bundle.close()
+    assert len(catalog['en'])>0 and len(catalog['no'])>0
+    print('Search index', {k:len(v) for k,v in catalog.items()})
     with open('preview.tar','rb') as packed:
         for offset,n,mime,digest in routes.values():
             packed.seek(offset)
