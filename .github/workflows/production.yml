@@ -1,0 +1,40 @@
+name: Teliminati production build
+on:
+  push:
+    branches: [publish-check]
+    paths: ['.github/workflows/production.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Match SFTP host with existing known host
+        run: |
+          set -euo pipefail
+          ssh-keyscan -T 10 -p 22 -t ecdsa sftp.domeneshop.no > "$RUNNER_TEMP/host"
+          ssh-keygen -lf "$RUNNER_TEMP/host" | awk '{print $2}' | sort -u > "$RUNNER_TEMP/observed"
+          diff -u <(echo 'SHA256:M2gRi/UErYL3/ZW8oumpdZ08qx/5Do9eH5iVHwCM7KA') "$RUNNER_TEMP/observed"
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: python -m pip install -q paramiko==3.5.1 beautifulsoup4 requests
+      - name: Verify source and routing
+        shell: python
+        run: |
+          from bs4 import BeautifulSoup
+          import requests,socket
+          from urllib.parse import urlsplit
+          for host in ['teliminati.com','teliminati-timewire.lovable.app','bsconsultansy.no','teliminati.no','www.teliminati.no']:
+              try:
+                  print('HTTP',host,socket.gethostbyname_ex(host))
+                  r=requests.get('https://'+host+'/en/article/event-201',timeout=15,allow_redirects=False)
+                  d=BeautifulSoup(r.content,'html.parser')
+                  print('HTTP',host,r.status_code,len(r.content),r.headers.get('location'),str(d.title)[:90])
+                  if host=='teliminati.com':
+                      for t in d.select('script'):
+                          print('Script',t.get('type'),t.get('src'),len(t.text),t.text[:60] if t.get('type')=='module' else '')
+                      print('Links',[(t.get('rel'),t.get('href','')[:100]) for t in d.select('link')][:30])
+                      print('Media', [t.get('src','')[:125] for t in d.select('img')][:3])
+              except Exception as e: print(type(e).__name__)
