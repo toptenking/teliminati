@@ -1,0 +1,29 @@
+name: Publish bilingual editions
+on:
+  push:
+    branches: [main]
+    paths: ['publishing/**', '.github/workflows/bilingual.yml']
+concurrency: teliminati-editions
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Match SFTP host with existing known host
+        run: |
+          set -euo pipefail
+          ssh-keyscan -T 10 -p 22 -t ecdsa sftp.domeneshop.no > "$RUNNER_TEMP/host"
+          ssh-keygen -lf "$RUNNER_TEMP/host" | awk '{print $2}' | sort -u > "$RUNNER_TEMP/observed"
+          diff -u <(echo 'SHA256:M2gRi/UErYL3/ZW8oumpdZ08qx/5Do9eH5iVHwCM7KA') "$RUNNER_TEMP/observed"
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: python -m pip install -q paramiko==3.5.1 beautifulsoup4 requests
+
+      - run: php -l publishing/site.php
+      - name: Validate, publish and verify both languages
+        env:
+          NO_PASS: ${{ secrets.TELIMINATI_SFTP_PASSWORD }}
+        run: python -u publishing/publish.py
