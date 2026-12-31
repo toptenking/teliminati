@@ -200,13 +200,47 @@ if prior:
 previous=read(pub+'/.htaccess')
 content=Path('publishing/site.php').read_bytes()
 router='live-'+hashlib.sha256(content).hexdigest()[:12]+'.php'
-config=('DirectoryIndex '+router+'\nRewriteEngine On\nRewriteRule ^'+router+'$ - [L]\nRewriteRule ^ '+router+' [L]\n').encode()
+# The parent webroot blocks indexing for the private BS host.
+# Override only successful public responses, retaining private and error rules.
+public_headers = """Header always unset X-Robots-Tag "expr=%{HTTP_HOST} == 'teliminati.com' && %{REQUEST_STATUS} == 200 && %{THE_REQUEST} !~ m# /_server/#"
+"""
+config=(public_headers+'DirectoryIndex '+router+'\nRewriteEngine On\nRewriteRule ^'+router+'$ - [L]\nRewriteRule ^ '+router+' [L]\n').encode()
 commit(base+'/'+edition+'.tar',buf.getvalue())
 commit(base+'/'+edition+'.json',json.dumps(dict(base=version,routes=routes)).encode())
 commit(pub+'/'+router,content)
 assert read(base+'/current').decode().strip()==version
+def check_public(r,path):
+    if r.url!=origin+path or r.history:
+        raise ValueError(f'Unexpected redirect: {path}')
+    if r.status_code!=200:
+        raise ValueError(f'HTTP {r.status_code}: {path}')
+    rules=list(r.raw.headers.getlist('X-Robots-Tag'))
+    doc=None
+    if not path.endswith(('.json','.xml')):
+        doc=fragment(r.content.decode())
+        rules.extend(m.get('content','') for m in doc.select('meta[name]')
+                     if m['name'].lower().strip() in ('robots','googlebot','googlebot-news'))
+    if any(re.search(r'(?:^|[\s,:;])(?:noindex|none)(?=$|[\s,;])',v,re.I) for v in rules):
+        raise ValueError(f'Indexing blocked: {path} {rules}')
+    if path in checks:
+        canonical=doc.select('link[rel~=canonical]')
+        if len(canonical)!=1 or canonical[0].get('href')!=origin+path:
+            raise ValueError(f'Canonical mismatch: {path}')
+        for url in (path,checks[path]):
+            lang='nb' if url.startswith('/no/') else 'en'
+            if not doc.select_one(f'link[hreflang="{lang}"][href="{origin}{url}"]'):
+                raise ValueError(f'Missing alternate: {path} {lang}')
+        img=doc.select_one('article img[src][alt]')
+        if not img or not img['alt'].strip() or not img['src'].startswith('/') or not doc.select_one(
+                f'meta[property="og:image"][content="{origin}{img["src"]}"]'):
+            raise ValueError(f'Invalid media: {path}')
+        if any(not any(node.get_text(strip=True) for node in doc.select(selector))
+               for selector in ('article h1','article div.space-y-5')):
+            raise ValueError(f'Missing article: {path}')
+
 def verify(path):
     r=requests.get(origin+path,timeout=30)
+    check_public(r,path)
     print('HTTP',path,r.status_code,r.headers.get('X-Teliminati-Edition'))
     assert r.status_code==200 and r.headers.get('X-Teliminati-Edition')==edition,path
     if path in checks: assert fragment(r.content.decode()).select_one(f'a[href="{checks[path]}"]')
