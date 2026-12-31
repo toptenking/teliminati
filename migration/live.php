@@ -40,7 +40,7 @@ if(isset($data['redirects'][$route])){
 $dynamic=preg_match('~^/(?:_server/[a-zA-Z0-9_.-]+|(?:en|no)/search)$~D',$route)
     || (isset($_GET['page'])&&isset($data['routes'][$route])&&preg_match('~^/(en|no)/~',$route))
     || (!isset($data['routes'][$route])&&preg_match('~^/(?:api/public/media/[a-f0-9-]{36}|__l5e/assets-v1/[a-f0-9-]{36}/[a-zA-Z0-9%_.() -]+|assets/[a-zA-Z0-9_.$-]+\.(js|css|woff2|webp|png|jpg|svg))$~D',$route));
-if($dynamic&&strlen($uri)<8192&&function_exists('curl_init')){
+if(!in_array($route,['/no/search','/en/search'],true)&&$dynamic&&strlen($uri)<8192&&function_exists('curl_init')){
     $req=curl_init('https://teliminati.com'.$uri);
     $headers=['Accept: '.($_SERVER['HTTP_ACCEPT']??'*/*')];
     if(str_starts_with($route,'/_server/'))$headers[]='x-tsr-serverFn: true';
@@ -54,6 +54,10 @@ if($dynamic&&strlen($uri)<8192&&function_exists('curl_init')){
         echo $body;exit;
     }
 }
+if(in_array($route,['/en/index.json','/no/index.json'],true)){
+    header('Content-Type: application/json');
+    readfile($dir.substr($route,1,2).'-index.json');exit;
+}
 if(!isset($data['routes'][$route])){
     http_response_code(404);
     header('X-Robots-Tag: noindex');
@@ -64,6 +68,63 @@ header('Cache-Control: '.(str_starts_with($route,'/assets/')?'public, max-age=86
 [$start,$size,$mime]=$data['routes'][$route];
 header('Content-Type: '.$mime.(str_starts_with($mime,'text/')?'; charset=UTF-8':''));
 $fp=fopen($release.'.tar','rb');
+if($mime==='text/html' && $route!=='/404.html'){
+    fseek($fp,$start);
+    $html=stream_get_contents($fp,$size);
+    $nav=<<<'HTML'
+<script>
+(function(){
+window.addEventListener('click',function(e){
+ const a=e.target.closest?.('a[href]');
+ if(!a||a.origin!==location.origin||a.download||a.hasAttribute('download')||!/^\/(en|no)(\/|$)/.test(a.pathname))return;
+ if(e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||a.target==='_blank')return;
+ if(a.pathname===location.pathname&&a.search===location.search&&a.hash)return;
+ e.stopImmediatePropagation();e.preventDefault();location.assign(a.href);
+},true);
+window.addEventListener('submit',function(e){
+ const f=e.target, field=f.querySelector('input[name=q],input[type=search]');
+ if(!field)return;
+ e.preventDefault();e.stopImmediatePropagation();
+ location.assign('/'+location.pathname.split('/')[1]+'/search?q='+encodeURIComponent(field.value));
+},true);
+if(!/^\/(no|en)\/search\/?$/.test(location.pathname))return;
+window.addEventListener('DOMContentLoaded',()=>{
+ const lang=location.pathname.split('/')[1],no=lang==='no';
+ const main=document.querySelector('main');
+ if(!main)return;
+ const box=document.createElement('section');
+ box.style.cssText='max-width:62rem;padding:1rem;margin:0 auto';
+ const h=document.createElement('h2'),list=document.createElement('div');
+ box.append(h,list);
+ main.after(box);
+ const index=fetch('/'+lang+'/index.json').then(r=>r.json());
+ async function show(val){
+  const q=val.trim().slice(0,160);
+  list.replaceChildren();h.textContent='';
+  if(!q)return;
+  try{
+   const words=q.toLowerCase().split(/\s+/);
+   const hits=(await index).filter(([url,t,text])=>words.every(w=>(t+' '+text).toLowerCase().includes(w)));
+   hits.sort((a,b)=>Number(b[1].toLowerCase().includes(q.toLowerCase()))-Number(a[1].toLowerCase().includes(q.toLowerCase())));
+   h.textContent=hits.length+(no?' treff for «':' results for “')+q+(no?'»':'”');
+   for(const [url,t] of hits){
+    const a=document.createElement('a');a.href=url;a.textContent=t;
+    a.style.cssText='display:block;padding:.7rem 0;border-bottom:1px solid #999;text-decoration:underline;font-size:1.2rem';
+    list.append(a);
+   }
+  }catch{ h.textContent=no?'Søket er utilgjengelig.':'Search unavailable.'; }
+ }
+ show(new URLSearchParams(location.search).get('q')||'');
+ window.addEventListener('input',e=>{if(e.target.matches('main input'))show(e.target.value)},true);
+});
+})();
+</script>
+HTML;
+    $html=str_replace('</head>',$nav.'</head>',$html);
+    header('Content-Length: '.strlen($html));
+    if($_SERVER['REQUEST_METHOD']!=='HEAD')echo $html;
+    exit;
+}
 if(isset($_SERVER['HTTP_RANGE'])&&preg_match('/^bytes=([0-9]+)-([0-9]*)$/',$_SERVER['HTTP_RANGE'],$m)){
     $a=(int)$m[1]; $b=$m[2]===''?$size-1:min($size-1,(int)$m[2]);
     if($a>$b){http_response_code(416);exit;}
