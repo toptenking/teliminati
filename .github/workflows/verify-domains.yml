@@ -7,12 +7,12 @@ permissions: {}
 jobs:
   domains:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 135
     steps:
       - name: Check DNS, TLS, release and redirects
         shell: python
         run: |
-          import subprocess,socket,concurrent.futures
+          import subprocess,socket,concurrent.futures,time
           def check(item):
               host,path,direct=item
               cmd=['curl','--silent','--show-error','--max-time','20','--output','/dev/null','--dump-header','-']
@@ -29,6 +29,17 @@ jobs:
           for h in hosts:
               try: print('DNS',h,socket.gethostbyname_ex(h)[2])
               except OSError: print('DNS error',h)
+          for h in hosts:
+              r=subprocess.run(['curl','-sS','--max-time','12','-o','/dev/null','-D','-','http://'+h+'/en/article/event-201?check=1'],capture_output=True,text=True)
+              print('Plain HTTP',h,[s for s in r.stdout.splitlines() if s.lower().startswith(('http/','location:','x-teliminati-release:'))],flush=True)
+          for attempt in range(61):
+              def ready(h):
+                  r=subprocess.run(['curl','-sS','--max-time','10','-o','/dev/null','-w','%{response_code}','https://'+h+'/en/article/event-201'],capture_output=True,text=True)
+                  return (h,r.returncode,r.stdout)
+              with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool: status=list(pool.map(ready,hosts))
+              print('TLS',time.strftime('%H:%M:%S UTC'),status,flush=True)
+              if all(code==0 and response==('200' if h==hosts[0] else '301') for h,code,response in status):break
+              if attempt<60:time.sleep(45 if attempt<10 else 120)
           tests=[(h,'/en/article/event-201?check=1',d) for h in hosts for d in [True,False]]
           tests += [('teliminati.com',p,False) for p in ['/en','/no','/robots.txt','/sitemap.xml','/no/article/event-201']]
           tests += [(h,'/',False) for h in hosts[2:]]
