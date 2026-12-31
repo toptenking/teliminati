@@ -20,7 +20,11 @@ jobs:
         with:
           persist-credentials: false
       - run: python -m pip install -q paramiko==3.5.1 beautifulsoup4 requests
-      - name: Check isolated storage and preview routing
+      - run: |
+          php -l migration/preview.php
+          node --check migration/search.js
+          python -u migration/build.py
+      - name: Upload private release and verify every response
         env:
           NO_PASS: ${{ secrets.TELIMINATI_SFTP_PASSWORD }}
         shell: python
@@ -40,25 +44,58 @@ jobs:
               assert stat.S_ISDIR(info.st_mode)
           def write(path,data):
               with s.open(path,'wx') as f: f.write(data)
-          def folder(path):
-              if path in s.listdir('.'): raise RuntimeError("Existing private directory")
-              s.mkdir(path)
-          assert 'teliminati-test' not in s.listdir('www')
-          folder("teliminati-stage")
-          s.mkdir("www/teliminati-test")
-          marker=secrets.token_hex(16)
-          prefix='www/teliminati-test/'
-          write("teliminati-stage/probe.txt",marker)
-          write(prefix+".htaccess","RewriteEngine On\nRewriteRule ^check$ index.php [L]\n")
-          write(prefix+"index.php",'''<?php
-          header("X-Robots-Tag: noindex, nofollow");
-          header("Cache-Control: no-store");
-          echo is_readable(__DIR__ . "/../../teliminati-stage/probe.txt") ? file_get_contents(__DIR__ . "/../../teliminati-stage/probe.txt") : "private folder unreadable";
-          ''')
-          for part in ['index.php','check']:
-              r=requests.get(url+part,timeout=20,allow_redirects=False)
-              print(part,r.status_code,r.headers.get('X-Robots-Tag'),r.text==marker, r.text=='private folder unreadable',r.headers.get('Location','')[:100])
-              if r.text!=marker: print('Probe did not match')
-              else: print('Verified private storage via HTTPS')
+          
+          import json,time
+          from concurrent.futures import ThreadPoolExecutor
+          base='teliminati-stage/'
+          pub='www/teliminati-test/'
+          for d in [base,pub]:
+              assert stat.S_ISDIR(s.lstat(d.rstrip('/')).st_mode)
+          version=os.environ['GITHUB_RUN_ID']+'-'+os.environ['GITHUB_RUN_ATTEMPT']
+          def swap(path,content):
+              tmp=path+'.'+version+'.tmp'
+              write(tmp,content)
+              s.posix_rename(tmp,path)
+          token=secrets.token_hex(32)
+          state={'version':version,'expires':int(time.time())+7*86400,
+                 'keys':[hashlib.sha256(token.encode()).hexdigest(),'fda3a8e979ddfeee1700d20a8dc8d981f6b2305839e0b254685bbe6b66dd7ed2']}
+          data=json.loads(Path('routes.json').read_text())
+          print('Data upload starting',Path('preview.tar').stat().st_size,flush=True)
+          s.put('preview.tar',base+version+'.tar',confirm=True)
+          s.put('routes.json',base+version+'.json',confirm=True)
+          print('Uploaded private files',flush=True)
+          swap(base+'active.json',json.dumps(state))
+          swap(pub+'index.php',Path('migration/preview.php').read_bytes())
+          swap(pub+'.htaccess','DirectoryIndex index.php\nRewriteEngine On\nRewriteRule ^index\\.php$ - [L]\nRewriteRule ^ index.php [L]\n')
           s.close()
           ssh.close()
+          web=requests.Session()
+          for path in ['','no',next(k.lstrip('/') for k in data['routes'] if k.startswith('/static/'))]:
+              r=web.get(url+path,timeout=30,allow_redirects=False)
+              print('Guard',r.status_code,flush=True)
+              assert r.status_code==403 and 'noindex' in r.headers.get('X-Robots-Tag','')
+          r=web.post(url,data={'review':token},allow_redirects=False,timeout=25)
+          print('Login',r.status_code,flush=True)
+          assert r.status_code==303
+          assert web.get(url+'missing-page-test',timeout=20).status_code==404
+          def verify(path):
+              for attempt in range(3):
+                  try:
+                      with web.get(url+path[1:],timeout=45,stream=True,allow_redirects=False) as r:
+                          if r.status_code==200:
+                              digest=hashlib.sha256()
+                              for block in r.iter_content(131072): digest.update(block)
+                              if digest.hexdigest()==data['routes'][path][3]: return True
+                  except requests.RequestException: pass
+                  time.sleep(2**attempt)
+              return False
+          for path in ['/en','/no','/en/article/event-201','/no/article/event-201','/sitemap.xml','/robots.txt']:
+              assert verify(path),path
+              print('HTTP verified',path,flush=True)
+          for path,(code,target,q) in data['redirects'].items():
+              r=web.get(url+path[1:],timeout=20,allow_redirects=False)
+              assert r.status_code==code and r.headers['Location']=='/teliminati-test'+target+('?'+q if q else '')
+          with ThreadPoolExecutor(max_workers=4) as pool:
+              failures=[p for p,ok in zip(data['routes'],pool.map(verify,data['routes'])) if not ok]
+          print('Preview verified',len(data['routes'])-len(failures),'failed',len(failures),failures[:5])
+          assert not failures
