@@ -230,12 +230,13 @@ def check_public(r,path):
             lang='nb' if url.startswith('/no/') else 'en'
             if not doc.select_one(f'link[hreflang="{lang}"][href="{origin}{url}"]'):
                 raise ValueError(f'Missing alternate: {path} {lang}')
-        img=doc.select_one('article img[src][alt]')
-        if not img or not img['alt'].strip() or not img['src'].startswith('/') or not doc.select_one(
-                f'meta[property="og:image"][content="{origin}{img["src"]}"]'):
+        media=doc.select_one('meta[property="og:image"][content]')
+        if not media or not media['content'].startswith(origin+'/') or not any(
+                origin+node['src']==media['content'] and node['alt'].strip()
+                for node in doc.select('main img[src][alt]')):
             raise ValueError(f'Invalid media: {path}')
-        if any(not any(node.get_text(strip=True) for node in doc.select(selector))
-               for selector in ('article h1','article div.space-y-5')):
+        if not doc.select_one('main h1') or len(' '.join(
+                node.get_text(strip=True) for node in doc.select('main p')))<100:
             raise ValueError(f'Missing article: {path}')
 
 def verify(path):
