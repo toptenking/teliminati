@@ -1,0 +1,22 @@
+name: Confirm assigned web host
+on:
+  push:
+    branches: [publish-check]
+    paths: ['.github/workflows/host-routing.yml']
+permissions: {}
+jobs:
+  routing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify HTTP host routing without following redirects
+        shell: python
+        run: |
+          import urllib.request as req, urllib.error, re
+          class Redirect(req.HTTPRedirectHandler):
+              def redirect_request(self,*args): return None
+          client=req.build_opener(Redirect)
+          for h in ['teliminati.com','www.teliminati.com','teliminati.no','www.teliminati.no']:
+              try: result=client.open('http://'+h+'/en/article/event-201?check=1',timeout=12)
+              except urllib.error.HTTPError as exc: result=exc
+              print('HTTP',h,result.status,result.getheader('Location'),result.getheader('X-Teliminati-Release'),re.findall('<title>(.*?)</title>',result.read(40000).decode('utf-8','replace'),re.I)[:1])
