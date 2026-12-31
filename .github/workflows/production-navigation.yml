@@ -53,25 +53,17 @@ jobs:
               tmp=path+'.'+secrets.token_hex(8)+'.tmp'
               s.putfo(io.BytesIO(content),tmp)
               s.posix_rename(tmp,path)
-          import hashlib
-          with s.open('teliminati-stage/52976625864-1.json') as metadata:
-              manifest=json.load(metadata)
-          with s.open('teliminati-stage/52976625864-1.tar','rb') as source:
-              for lang in ('no','en'):
-                  offset,size,mime,digest=manifest['routes']['/'+lang+'/index.json']
-                  source.seek(offset)
-                  content=source.read(size)
-                  assert hashlib.sha256(content).hexdigest()==digest
-                  items=json.loads(content)
-                  assert len(items)>100 and all(row[0] in data['routes'] for row in items)
-                  commit(base+'/'+lang+'-index.json',content)
-                  print("Verified index",lang,len(items),flush=True)
-          commit(pub+'/index.php',Path('migration/live.php').read_bytes())
+          content=Path('migration/live.php').read_bytes()
+          assert b'location.assign(a.href)' in content
+          router='live-'+hashlib.sha256(content).hexdigest()[:12]+'.php'
+          commit(pub+'/'+router,content)
+          commit(pub+'/.htaccess',('DirectoryIndex '+router+'\nRewriteEngine On\nRewriteRule ^'+router+'$ - [L]\nRewriteRule ^ '+router+' [L]\n').encode())
           s.close()
           ssh.close()
-          time.sleep(5)
+          time.sleep(3)
           for path in ('/en','/no','/en/article/event-201','/no/article/event-201','/no/search?q=Miss+V','/en/index.json','/no/index.json'):
               res=requests.get('https://teliminati.com'+path,timeout=18)
-              print("HTTP",path,res.status_code,res.headers.get('X-Teliminati-Release'))
+              print("HTTP",path,res.status_code,res.headers.get('X-Teliminati-Release'),len(res.content),res.text.count('</head>'),res.text.count('location.assign(a.href)'),flush=True)
               assert res.status_code==200 and res.headers.get('X-Teliminati-Release')==version
               if not path.endswith('.json'): assert 'location.assign(a.href)' in res.text
+              else: assert len(res.json())>100
