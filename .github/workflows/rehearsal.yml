@@ -1,0 +1,71 @@
+name: Static migration rehearsal
+on:
+  push:
+    branches: [publish-check]
+    paths: ['.github/workflows/rehearsal.yml']
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - run: pip install -q beautifulsoup4 requests
+      - name: Verify public HTML export in temporary storage
+        shell: python
+        run: |
+          import requests, tempfile, re, time, collections
+          from bs4 import BeautifulSoup
+          from urllib.parse import urlsplit,urljoin
+          from concurrent.futures import ThreadPoolExecutor
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          origin='https://teliminati.com'
+          def get(path):
+              for i in range(3):
+                  r=requests.get(origin+path,timeout=25,allow_redirects=False)
+                  if r.status_code not in (429,500,502,503,504): break
+                  time.sleep(3*(i+1))
+              return r
+          xml=get('/sitemap.xml')
+          xml.raise_for_status()
+          paths=set()
+          for loc in ET.fromstring(xml.content).findall('./{*}url/{*}loc'):
+              u=urlsplit(loc.text)
+              if u.scheme!='https' or u.netloc!='teliminati.com' or u.query or '..' in u.path or not re.fullmatch(r'/(en|no)(/[a-zA-Z0-9_%.~-]+)*/?', u.path): raise ValueError('Unexpected public route')
+              paths.add(u.path)
+          print('Unique sitemap paths',len(paths),flush=True)
+          if len(paths)<492: raise ValueError('Check lost routes')
+          links=set()
+          media=set()
+          issues=collections.Counter()
+          def export(path):
+              try:
+                  r=get(path)
+                  if r.status_code!=200: return [str(r.status_code)],[],[]
+                  doc=BeautifulSoup(r.content,'html.parser',from_encoding='utf-8')
+                  checks={'title':'title','description':'meta[name=description][content]','canonical':'link[rel=canonical][href]','image':'meta[property="og:image"][content]','heading':'h1'}
+                  missing=[k for k,s in checks.items() if not doc.select_one(s)]
+                  if not doc.html or doc.html.get('lang','')[:2] not in (('nb','no') if path.startswith('/no') else ('en',)): missing.append('language')
+                  if 'er ikke tilgjengelig' in doc.get_text() or not doc.body: missing.append('offline')
+                  refs={urlsplit(urljoin(origin+path,a['href'])).path for a in doc.select('a[href]') if urlsplit(urljoin(origin+path,a['href'])).netloc=='teliminati.com'}
+                  assets={a['src'] for a in doc.select('img[src],video[src],audio[src],source[src]')}
+                  for tag in doc.select('script:not([type="application/ld+json"]),link[rel=modulepreload]'): tag.decompose()
+                  dest=root/path.strip('/')/'index.html'
+                  dest.parent.mkdir(parents=True,exist_ok=True)
+                  dest.write_text(str(doc),encoding='utf8')
+                  return missing,refs,assets
+              except Exception as e: return [type(e).__name__],[],[]
+          with tempfile.TemporaryDirectory() as folder:
+              root=Path(folder)
+              with ThreadPoolExecutor(max_workers=5) as pool:
+                  for i,(path,(errors,refs,assets)) in enumerate(zip(sorted(paths),pool.map(export,sorted(paths))),1):
+                      if errors and sum(issues.values())<15: print(path,errors,flush=True)
+                      issues.update(errors)
+                      links.update(refs)
+                      media.update(assets)
+                      if i%50==0: print('Processed',i,flush=True)
+              print('Generated',len(list(root.rglob('index.html'))),'Media refs',len(media),'Outside sitemap',len(links-paths))
+              print('Check routes',sorted(links-paths)[:15])
+              print('Findings',dict(issues))
+              if issues: raise SystemExit(1)
