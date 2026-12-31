@@ -1,0 +1,24 @@
+name: Verify hosting connection
+on:
+  push:
+    branches: [publish-check]
+    paths: ['.github/workflows/hosting-check.yml']
+permissions: {}
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Match SFTP host with existing known host
+        run: |
+          set -euo pipefail
+          ssh-keyscan -T 10 -p 22 -t ecdsa sftp.domeneshop.no > "$RUNNER_TEMP/host"
+          ssh-keygen -lf "$RUNNER_TEMP/host" | awk '{print $2}' | sort -u > "$RUNNER_TEMP/observed"
+          diff -u <(echo 'SHA256:M2gRi/UErYL3/ZW8oumpdZ08qx/5Do9eH5iVHwCM7KA') "$RUNNER_TEMP/observed"
+      - name: Check release prerequisites without credentials
+        env:
+          READY: ${{ secrets.TELIMINATI_SFTP_PASSWORD != '' && vars.TELIMINATI_TEST_ROOT != '' && vars.TELIMINATI_TEST_URL != '' }}
+        run: |
+          if [ "$READY" != true ]; then
+            echo "::warning::Private staging configuration incomplete. No authentication attempted."
+          fi
