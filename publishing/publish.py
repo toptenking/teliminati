@@ -1,0 +1,234 @@
+import os, paramiko, stat, requests, secrets, hashlib, io
+from pathlib import Path
+ssh=paramiko.SSHClient()
+ssh.load_host_keys(os.path.join(os.environ["RUNNER_TEMP"],"host"))
+ssh.connect('sftp.domeneshop.no', username='bsconsultansyno',password=os.environ['NO_PASS'],allow_agent=False,look_for_keys=False,timeout=15)
+s=ssh.open_sftp()
+s.get_channel().settimeout(60)
+assert stat.S_ISDIR(s.lstat('www').st_mode) and s.normalize('www').endswith('/www')
+import json
+base="teliminati-production"
+if base not in s.listdir('.'): s.mkdir(base)
+assert stat.S_ISDIR(s.lstat(base).st_mode)
+import time,shutil
+from concurrent.futures import ThreadPoolExecutor
+import re
+with s.open(base+'/current') as f: version=f.read().decode().strip()
+assert re.fullmatch(r'[0-9]+-[0-9]+',version)
+assert s.stat(base+'/'+version+'.tar').st_size>100000000
+with s.open(base+'/'+version+'.json') as f: data=json.load(f)
+pub='www/teliminati-live'
+if 'teliminati-live' not in s.listdir('www'): s.mkdir(pub)
+assert stat.S_ISDIR(s.lstat(pub).st_mode)
+def commit(path,content):
+    tmp=path+'.'+secrets.token_hex(8)+'.tmp'
+    s.putfo(io.BytesIO(content),tmp)
+    s.posix_rename(tmp,path)
+
+from bs4 import BeautifulSoup as Soup
+from html import escape as e
+from datetime import date
+import tarfile, xml.etree.ElementTree as ET
+from functools import cache
+origin='https://teliminati.com'
+langs=('en','no')
+def read(path):
+    with s.open(path,'rb') as f:
+        f.prefetch()
+        return f.read()
+pack=s.open(base+'/'+version+'.tar','rb')
+@cache
+def source(path):
+    start,n,_,digest=data['routes'][path]
+    pack.seek(start)
+    raw=pack.read(n)
+    assert hashlib.sha256(raw).hexdigest()==digest
+    return raw.decode()
+def slug(v):
+    assert re.fullmatch('[a-z0-9]+(-[a-z0-9]+)*',v),v
+    return v
+def url(p,l): return '/'+l+'/article/'+slug(p[l]['slug'])
+def section(p,l): return '/'+l+'/'+slug(p['section'])
+def validate(p):
+    slug(p['id'])
+    date.fromisoformat(p['date'])
+    assert p['author'].strip() and re.fullmatch('/[A-Za-z0-9_.%/-]+',p['image']) and not p['image'].startswith('//')
+    bodies=[]
+    for l in langs:
+        a=p[l]
+        path=url(p,l)
+        assert path not in data['redirects']
+        if a.get('existing') is True:
+            assert path in data['routes'] and Soup(source(path),'html.parser').select_one('main h1')
+        else:
+            assert path not in data['routes']
+            assert all(a[k].strip() for k in ('title','summary','alt'))
+            assert isinstance(a['body'],list) and a['body'] and all(t.strip() for t in a['body'])
+            bodies.append(' '.join(' '.join(a['body']).lower().split()))
+    assert bodies and len(set(bodies))==len(bodies)
+pairs=[p for f in sorted(Path('publishing/pairs').glob('*.json')) for p in json.loads(f.read_text())]
+assert pairs and len({p['id'] for p in pairs})==len(pairs)
+for p in pairs: validate(p)
+try: validate({k:v for k,v in pairs[0].items() if k!='no'})
+except (KeyError,AssertionError): print('Guard missing language rejected')
+else: raise ValueError('Missing translation accepted')
+pairs.sort(key=lambda p:p['date'],reverse=True)
+routes={}
+buf=io.BytesIO()
+tar=tarfile.open(fileobj=buf,mode='w',format=tarfile.USTAR_FORMAT)
+def put(path,html,mime='text/html'):
+    assert path not in routes
+    raw=html.encode()
+    info=tarfile.TarInfo(str(len(routes)))
+    info.size=len(raw)
+    routes[path]=[tar.offset+512,len(raw),mime,hashlib.sha256(raw).hexdigest()]
+    tar.addfile(info,io.BytesIO(raw))
+    print('Built',path,len(raw))
+def fragment(html): return Soup(html,'html.parser')
+def shell(path):
+    doc=fragment(source(path))
+    for el in doc.select('script,link[rel=preload],link[rel=modulepreload],meta[name=robots]'): el.decompose()
+    for b in doc.select('footer button'): b.decompose()
+    doc.body.append(fragment('''<script>
+    const bs=[...document.querySelectorAll('li>button')].filter(b=>b.nextElementSibling?.matches('ul,ol'));
+    function show(active){for(const b of bs){b.nextElementSibling.classList.toggle('hidden',b!==active);b.nextElementSibling.classList.toggle('grid',b===active);b.setAttribute('aria-expanded',String(b===active))}}
+    document.addEventListener('click',e=>{const b=bs.find(x=>x.contains(e.target));show(b?.getAttribute('aria-expanded')==='true'?null:b)});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape')show(null)});
+    </script>'''))
+    return doc
+def block(t):
+    if t.startswith('## '): return '<h2 style="font-size:1.65em;margin-top:1.3em">'+e(t[3:])+'</h2>'
+    return '<p>'+re.sub(r'\*\*(.*?)\*\*',r'<strong>\1</strong>',e(t))+'</p>'
+def article(p,l):
+    a=p[l]
+    other='en' if l=='no' else 'no'
+    twin=url(p,other)
+    label='English' if l=='no' else 'Norsk'
+    alt=''.join(f'<link rel="alternate" hreflang="{lang}" href="{origin}{url(p,k)}"/>' for k,lang in [('en','en'),('no','nb')])
+    if a.get('existing'):
+        html=source(url(p,l))
+        switch=f'<a href="{twin}" class="kicker border border-border px-3 py-2">{label}</a>'
+        html,n=re.subn(r'<a\b[^>]*\bhref="/'+other+r'(?:/[^"]*)?"[^>]*>.*?</a>',switch,html,count=1,flags=re.S)
+        assert n
+        js="""<script>function linkTwin(){for(const a of document.querySelectorAll('header a[href^="/OTHER"]')){a.href="TWIN";a.title=a.textContent="LABEL";a.removeAttribute("aria-label")}}window.addEventListener('load',()=>{linkTwin();setTimeout(linkTwin,900)})</script>""".replace('OTHER',other).replace('TWIN',twin).replace('LABEL',label)
+        return html.replace('</head>',alt+'</head>').replace('</body>',js+'</body>')
+    doc=shell('/'+l+'/new-tech')
+    for el in doc.select('title,meta[property],meta[name^=twitter],meta[name=description],link[rel=canonical],link[hreflang]'): el.decompose()
+    title,desc,img=e(a['title']),e(a['summary']),e(p['image'])
+    canonical=origin+url(p,l)
+    doc.head.append(fragment(f'''<title>{title} — TELIMINATI</title>{alt}<link rel="canonical" href="{canonical}"/>
+    <meta name="description" content="{desc}"/><meta property="og:title" content="{title}"/><meta property="og:type" content="article"/>
+    <meta property="og:url" content="{canonical}"/><meta property="og:description" content="{desc}"/><meta property="og:image" content="{origin}{img}"/>
+    <meta name="twitter:card" content="summary_large_image"/>'''))
+    for link in doc.select(f'header a[href^="/{other}"]'):
+        link['href']=twin
+        link.string=link['aria-label']=link['title']=label
+    sec=section(p,l)
+    name=e(a.get('sectionLabel',('Ny teknologi' if l=='no' else 'New Technology') if p['section']=='new-tech' else p['section'].replace('-',' ').title()))
+    author=e(p['author'])
+    if author=='Bréanainn': author=f'<a href="/{l}/newsroom/breanainn">{author}</a>'
+    d=date.fromisoformat(p['date'])
+    when=str(d.day)+'. '+'januar februar mars april mai juni juli august september oktober november desember'.split()[d.month-1]+' '+str(d.year) if l=='no' else d.strftime('%d %B %Y')
+    doc.main.clear()
+    doc.main['class']='mx-auto max-w-3xl px-4 py-10'
+    doc.main['style']='max-width:48rem;margin:auto'
+    doc.main.append(fragment(f'''<article><p class="kicker"><a href="{sec}">{name}</a> · Satire · <a href="{twin}">{label}</a></p>
+    <p class="kicker mt-3 text-seal">{e(a.get('kicker',''))}</p>
+    <h1 class="mt-1 text-4xl leading-[1.12] md:text-5xl">{title}</h1>
+    <p class="mt-4 text-xl text-muted-foreground">{desc}</p>
+    <div class="mt-6 border-y border-border py-3">{'Av' if l=='no' else 'By'} {author} · {when}</div>
+    <figure class="mt-8"><img style="width:100%;height:auto" src="{img}" alt="{e(a['alt'])}"><figcaption>{e(a.get('caption',''))}</figcaption></figure>
+    <div class="mt-8 space-y-5 text-lg leading-relaxed">{''.join(map(block,a['body']))}</div>
+    <aside class="mt-6 text-muted-foreground"><em>{e(a.get('note',''))}</em></aside><p class="mt-4">{e(a.get('end',''))}</p>
+    <p class="kicker mt-6">{e(' · '.join(a.get('tags',[])))}</p><p class="mt-6"><a href="{sec}">← {name}</a></p></article>'''))
+    return str(doc)
+def cards(items,l):
+    out='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:2rem;margin:2rem auto">'
+    for p in items:
+        a=p[l]
+        out+=f'''<a href="{url(p,l)}"><img style="width:100%;aspect-ratio:16/9;object-fit:cover" src="{e(p['image'])}" alt="{e(a['alt'])}"/>
+        <p class="kicker mt-3">{e(p['author'])} · {p['date']}</p><h2 class="mt-3 text-3xl">{e(a['title'])}</h2><p class="mt-3">{e(a['summary'])}</p></a>'''
+    return out+'</div>'
+
+sitemap=source('/sitemap.xml')
+assert '</urlset>' in sitemap
+checks={}
+for l in langs:
+    index=json.loads(read(base+'/'+l+'-index.json'))
+    rows={r[0]:r for r in index}
+    groups={}
+    for p in pairs:
+        path=url(p,l)
+        html=article(p,l)
+        twin=url(p,'en' if l=='no' else 'no')
+        assert fragment(html).select_one(f'a[href="{twin}"]')
+        put(path,html)
+        checks[path]=twin
+        if p[l].get('existing'): continue
+        rows[path]=[path,p[l]['title'],fragment(html).main.get_text(' ',strip=True)]
+        groups.setdefault(section(p,l),[]).append(p)
+        if not any(p[k].get('existing') for k in langs):
+            groups.setdefault('/'+l,[]).append(p)
+    for path,items in groups.items():
+        grid=cards(items,l)
+        if path=='/no/new-tech':
+            doc=shell(path)
+            for tag in doc.select('main > p'):
+                if 'Ingen tester' in tag.text: tag.decompose()
+            doc.main.append(fragment(grid))
+            html=str(doc)
+            rows[path]=[path,'Ny teknologi',doc.main.get_text(' ',strip=True)]
+        else:
+            html=source(path)
+            code="""<script>function articles(){const main=document.querySelector("main");if(!main||main.querySelector("#editions"))return;const h=main.querySelector("header,h1")||main.firstElementChild;h.insertAdjacentHTML("afterend",GRID)}window.addEventListener("load",()=>{articles();setTimeout(articles,1000)})</script>"""
+            html=html.replace('</body>',code.replace('GRID',json.dumps('<section id="editions">'+grid+'</section>').replace('<','\\u003c'))+'</body>')
+        put(path,html)
+    put('/'+l+'/index.json',json.dumps(list(rows.values()),ensure_ascii=False),'application/json')
+for path in routes:
+    if '/article/' in path or path.endswith('/new-tech'):
+        if '<loc>'+origin+path+'</loc>' not in sitemap:
+            sitemap=sitemap.replace('</urlset>',f'<url><loc>{origin}{path}</loc></url>\n</urlset>')
+ET.fromstring(sitemap)
+put('/sitemap.xml',sitemap,'application/xml')
+tar.close()
+pack.close()
+edition='edition-'+os.environ['GITHUB_RUN_ID']+'-'+os.environ['GITHUB_RUN_ATTEMPT']
+prior=read(base+'/edition') if 'edition' in s.listdir(base) else None
+if prior:
+    old=json.loads(read(base+'/'+prior.decode().strip()+'.json'))
+    assert old['base']==version and set(old['routes'])<=set(routes)
+previous=read(pub+'/.htaccess')
+content=Path('publishing/site.php').read_bytes()
+router='live-'+hashlib.sha256(content).hexdigest()[:12]+'.php'
+config=('DirectoryIndex '+router+'\nRewriteEngine On\nRewriteRule ^'+router+'$ - [L]\nRewriteRule ^ '+router+' [L]\n').encode()
+commit(base+'/'+edition+'.tar',buf.getvalue())
+commit(base+'/'+edition+'.json',json.dumps(dict(base=version,routes=routes)).encode())
+commit(pub+'/'+router,content)
+assert read(base+'/current').decode().strip()==version
+def verify(path):
+    r=requests.get(origin+path,timeout=30)
+    print('HTTP',path,r.status_code,r.headers.get('X-Teliminati-Edition'))
+    assert r.status_code==200 and r.headers.get('X-Teliminati-Edition')==edition,path
+    if path in checks: assert fragment(r.content.decode()).select_one(f'a[href="{checks[path]}"]')
+    elif path.endswith(('.json','.xml')): assert hashlib.sha256(r.content).hexdigest()==routes[path][3]
+    elif path=='/no/new-tech': assert 'Ingen tester er levert' not in r.content.decode()
+try:
+    commit(base+'/edition',edition.encode())
+    if previous!=config: commit(pub+'/.htaccess',config)
+    for path in routes:
+        for i in range(3):
+            try:
+                verify(path)
+                break
+            except Exception:
+                if i==2: raise
+                time.sleep(3)
+except Exception:
+    if read(base+'/edition')==edition.encode():
+        if prior: commit(base+'/edition',prior)
+        else: s.remove(base+'/edition')
+        if previous!=config: commit(pub+'/.htaccess',previous)
+    raise
+print('Published',edition)
+s.close()
+ssh.close()
