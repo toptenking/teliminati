@@ -1,0 +1,77 @@
+name: Apply local navigation
+on:
+  push:
+    branches: [publish-check]
+    paths: ['.github/workflows/production-navigation.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Match SFTP host with existing known host
+        run: |
+          set -euo pipefail
+          ssh-keyscan -T 10 -p 22 -t ecdsa sftp.domeneshop.no > "$RUNNER_TEMP/host"
+          ssh-keygen -lf "$RUNNER_TEMP/host" | awk '{print $2}' | sort -u > "$RUNNER_TEMP/observed"
+          diff -u <(echo 'SHA256:M2gRi/UErYL3/ZW8oumpdZ08qx/5Do9eH5iVHwCM7KA') "$RUNNER_TEMP/observed"
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: python -m pip install -q paramiko==3.5.1 beautifulsoup4 requests
+      - run: php -l migration/live.php
+      - name: Install approved release indexes and atomically replace the router
+        env:
+          NO_PASS: ${{ secrets.TELIMINATI_SFTP_PASSWORD }}
+        shell: python
+        run: |
+          import os, paramiko, stat, requests, secrets, hashlib, io
+          from pathlib import Path
+          ssh=paramiko.SSHClient()
+          ssh.load_host_keys(os.path.join(os.environ["RUNNER_TEMP"],"host"))
+          ssh.connect('sftp.domeneshop.no', username='bsconsultansyno',password=os.environ['NO_PASS'],allow_agent=False,look_for_keys=False,timeout=15)
+          s=ssh.open_sftp()
+          s.get_channel().settimeout(60)
+          assert stat.S_ISDIR(s.lstat('www').st_mode) and s.normalize('www').endswith('/www')
+          import json
+          base="teliminati-production"
+          if base not in s.listdir('.'): s.mkdir(base)
+          assert stat.S_ISDIR(s.lstat(base).st_mode)
+          import time,shutil
+          from concurrent.futures import ThreadPoolExecutor
+          version='52978110853-1'
+          for attempt in range(70):
+              if version+'.json' in s.listdir(base):break
+              time.sleep(5)
+          assert s.stat(base+'/'+version+'.tar').st_size>100000000
+          with s.open(base+'/'+version+'.json') as f: data=json.load(f)
+          pub='www/teliminati-live'
+          if 'teliminati-live' not in s.listdir('www'): s.mkdir(pub)
+          assert stat.S_ISDIR(s.lstat(pub).st_mode)
+          def commit(path,content):
+              tmp=path+'.'+secrets.token_hex(8)+'.tmp'
+              s.putfo(io.BytesIO(content),tmp)
+              s.posix_rename(tmp,path)
+          import hashlib
+          with s.open('teliminati-stage/52976625864-1.json') as metadata:
+              manifest=json.load(metadata)
+          with s.open('teliminati-stage/52976625864-1.tar','rb') as source:
+              for lang in ('no','en'):
+                  offset,size,mime,digest=manifest['routes']['/'+lang+'/index.json']
+                  source.seek(offset)
+                  content=source.read(size)
+                  assert hashlib.sha256(content).hexdigest()==digest
+                  items=json.loads(content)
+                  assert len(items)>100 and all(row[0] in data['routes'] for row in items)
+                  commit(base+'/'+lang+'-index.json',content)
+                  print("Verified index",lang,len(items),flush=True)
+          commit(pub+'/index.php',Path('migration/live.php').read_bytes())
+          s.close()
+          ssh.close()
+          time.sleep(5)
+          for path in ('/en','/no','/en/article/event-201','/no/article/event-201','/no/search?q=Miss+V','/en/index.json','/no/index.json'):
+              res=requests.get('https://teliminati.com'+path,timeout=18)
+              print("HTTP",path,res.status_code,res.headers.get('X-Teliminati-Release'))
+              assert res.status_code==200 and res.headers.get('X-Teliminati-Release')==version
+              if not path.endswith('.json'): assert 'location.assign(a.href)' in res.text
