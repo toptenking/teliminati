@@ -1,0 +1,40 @@
+name: Teliminati public checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Inspect public sources
+        run: |
+          git ls-files articles | head -10
+          git ls-files articles | wc -l
+          git ls-files '*.py' '*.js' '*.ts' | head -20
+      - name: Check public responses
+        run: |
+          python - <<'PY'
+          import urllib.request as u, xml.etree.ElementTree as ET
+          errors = []
+          for path in ['/', '/en', '/no', '/robots.txt', '/sitemap.xml', '/en/article/event-201', '/no/article/event-201', '/no/food/tradition-is-not-the-enemy-of-innovation', '/no/article/kunstig-intelligens-sparer-arbeid-ved-aa-ansette-kundene-sine','https://www.teliminati.com/', 'https://teliminati.no/', 'https://toptenkings.com/teliminati']:
+              try:
+                  with u.urlopen(u.Request(path if path.startswith('https') else 'https://teliminati.com'+path, headers={'User-Agent':'Teliminati-public-check/1.0'}),timeout=15) as res:
+                      data=res.read()
+                      print(path,res.status,res.url,len(data))
+                      if path=='/sitemap.xml':
+                          links={e.text for e in ET.fromstring(data).findall('./{*}url/{*}loc')}
+                          print('Sitemap URLs',len(links))
+                          if not links: errors.append(path)
+                      elif path=='/robots.txt':
+                          if b'sitemap.xml' not in data: errors.append(path)
+                      elif path.startswith('/'):
+                          if b'og:image' not in data or b'<h1' not in data or b'er ikke tilgjengelig' in data: errors.append(path)
+              except Exception as e:
+                  print(path,str(e))
+                  if path.startswith('/'): errors.append(path)
+          if errors: raise SystemExit(str(errors))
+          PY
