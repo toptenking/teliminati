@@ -74,16 +74,30 @@ jobs:
               import hashlib
               extras=sorted(p for p in links-paths if re.fullmatch(r'/(en|no)(/[a-zA-Z0-9_~-]+)*/?',p) and p.rstrip('/') not in paths)
               print('Additional routes',len(extras),flush=True)
+              redirects={}
               for p in extras:
                   errors,refs,assets=export(p)
+                  if errors in (['301'],['302'],['307'],['308']):
+                      response=get(p)
+                      target=urlsplit(urljoin(origin+p,response.headers.get('Location','')))
+                      print('Redirect target',p,response.status_code,target.path)
+                      if target.scheme=='https' and target.netloc=='teliminati.com' and (target.path in paths or (target.path in extras and target.path!=p)):
+                          redirects[p]=(response.status_code,target.path,target.query)
+                          print('Internal redirect',p,response.status_code,target.path)
+                          continue
                   if errors: print('Additional route',p,errors)
                   issues.update(errors)
                   media.update(assets)
+              for p in redirects:
+                  target=redirects[p][1]
+                  if not (root/target.strip('/')/'index.html').is_file(): issues['missing redirect target']+=1
+              import json
+              (root/'redirects.json').write_text(json.dumps(redirects))
               files=root/'static'
               files.mkdir()
               def fetch_asset(url):
                   u=urlsplit(url)
-                  if u.scheme!='https' or not (u.netloc=='teliminati.com' or re.fullmatch(r'[a-z0-9-]+[.]supabase[.]co|[a-z0-9.-]+[.]lovable[.]app|lovable[.]dev',u.netloc)):
+                  if u.scheme!='https' or not (u.netloc in ('teliminati.com','fonts.googleapis.com') or re.fullmatch(r'[a-z0-9-]+[.]supabase[.]co|[a-z0-9.-]+[.]lovable[.]app|lovable[.]dev',u.netloc)):
                       return 'external'
                   try:
                       for i in range(3):
@@ -106,5 +120,6 @@ jobs:
                   counts=collections.Counter(pool.map(fetch_asset,sorted(media)))
               print('Asset results',dict(counts),flush=True)
               if counts['saved']!=len(media): issues['unresolved assets']=len(media)-counts['saved']
+              (root/'assets.json').write_text(json.dumps({u:'static/'+hashlib.sha256(u.encode()).hexdigest() for u in sorted(media)}))
               print('Findings',dict(issues))
               if issues: raise SystemExit(1)
