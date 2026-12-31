@@ -71,6 +71,10 @@ $fp=fopen($release.'.tar','rb');
 if($mime==='text/html' && $route!=='/404.html'){
     fseek($fp,$start);
     $html=stream_get_contents($fp,$size);
+    $searchPage=in_array($route,['/no/search','/en/search'],true);
+    if($searchPage){
+        $html=preg_replace('~<script\\b[^>]*>.*?</script>~is','',$html);
+    }
     $nav=<<<'HTML'
 <script>
 (function(){
@@ -92,11 +96,23 @@ window.addEventListener('DOMContentLoaded',()=>{
  const lang=location.pathname.split('/')[1],no=lang==='no';
  const main=document.querySelector('main');
  if(!main)return;
+ const original=main.querySelector('input');
+ if(original)original.value=new URLSearchParams(location.search).get('q')||'';
+ const hdr=document.querySelector('input[type=search], input[name=q]');
+ if(hdr)hdr.value=new URLSearchParams(location.search).get('q')||'';
+ const buttons=[...document.querySelectorAll('li>button')].filter(b=>b.nextElementSibling?.matches('ul,ol'));
+ function menus(active){for(const b of buttons){
+  b.nextElementSibling.classList.toggle('hidden',b!==active);
+  b.nextElementSibling.classList.toggle('grid',b===active);
+  b.setAttribute('aria-expanded',String(b===active));
+ }}
+ document.addEventListener('click',e=>{const b=buttons.find(el=>el.contains(e.target));menus(b?.getAttribute('aria-expanded')==='true'?null:b)});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')menus(null)});
  const box=document.createElement('section');
  box.style.cssText='max-width:62rem;padding:1rem;margin:0 auto';
  const h=document.createElement('h2'),list=document.createElement('div');
  box.append(h,list);
- main.after(box);
+ main.append(box);
  const index=fetch('/'+lang+'/index.json').then(r=>r.json());
  async function show(val){
   const q=val.trim().slice(0,160);
@@ -120,7 +136,12 @@ window.addEventListener('DOMContentLoaded',()=>{
 })();
 </script>
 HTML;
-    $html=str_replace('</head>',$nav.'</head>',$html);
+    if(!$searchPage && str_contains($html,'<script>')){
+        $pos=strpos($html,'<script>')+8;
+        $html=substr_replace($html,substr($nav,8,-9)."\n",$pos,0);
+    }else{
+        $html=str_replace('</head>',$nav.'</head>',$html);
+    }
     header('Content-Length: '.strlen($html));
     if($_SERVER['REQUEST_METHOD']!=='HEAD')echo $html;
     exit;
