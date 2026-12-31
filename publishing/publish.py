@@ -201,8 +201,9 @@ previous=read(pub+'/.htaccess')
 content=Path('publishing/site.php').read_bytes()
 router='live-'+hashlib.sha256(content).hexdigest()[:12]+'.php'
 # The parent webroot blocks indexing for the private BS host.
-# Override only successful public responses, retaining private and error rules.
-public_headers = """Header always unset X-Robots-Tag "expr=%{HTTP_HOST} == 'teliminati.com' && %{REQUEST_STATUS} == 200 && %{THE_REQUEST} !~ m# /_server/#"
+# Override public content and canonical redirects, retaining private and error rules.
+public_headers = """Header always unset X-Robots-Tag "expr=%{HTTP_HOST} in { 'teliminati.com', 'www.teliminati.com', 'teliminati.no', 'www.teliminati.no' } && %{REQUEST_STATUS} in { '301', '302', '307', '308' }"
+Header always unset X-Robots-Tag "expr=%{HTTP_HOST} == 'teliminati.com' && %{REQUEST_STATUS} == 200 && %{THE_REQUEST} !~ m# /_server/#"
 """
 config=(public_headers+'DirectoryIndex '+router+'\nRewriteEngine On\nRewriteRule ^'+router+'$ - [L]\nRewriteRule ^ '+router+' [L]\n').encode()
 commit(base+'/'+edition+'.tar',buf.getvalue())
