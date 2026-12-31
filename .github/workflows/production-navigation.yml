@@ -60,10 +60,15 @@ jobs:
           commit(pub+'/.htaccess',('DirectoryIndex '+router+'\nRewriteEngine On\nRewriteRule ^'+router+'$ - [L]\nRewriteRule ^ '+router+' [L]\n').encode())
           s.close()
           ssh.close()
-          time.sleep(3)
-          for path in ('/en','/no','/en/article/event-201','/no/article/event-201','/no/search?q=Miss+V','/en/index.json','/no/index.json'):
+          time.sleep(4)
+          for path in ('/en','/no','/en/article/event-201','/no/article/event-201','/no/search?q=Miss+V','/en/search?q=Event+201','/en/index.json','/no/index.json'):
               res=requests.get('https://teliminati.com'+path,timeout=18)
               print("HTTP",path,res.status_code,res.headers.get('X-Teliminati-Release'),len(res.content),res.text.count('</head>'),res.text.count('location.assign(a.href)'),flush=True)
               assert res.status_code==200 and res.headers.get('X-Teliminati-Release')==version
               if not path.endswith('.json'): assert 'location.assign(a.href)' in res.text
               else: assert len(res.json())>100
+          import re
+          for lang in ['en','no']:
+              html=requests.get('https://teliminati.com/'+lang+'/search?q=Miss',timeout=20).text
+              assert 'location.assign(a.href)' in html and '<script type="module"' not in html
+              print('Test isolated search',lang)
