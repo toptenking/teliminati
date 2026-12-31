@@ -78,7 +78,7 @@ buf=io.BytesIO()
 tar=tarfile.open(fileobj=buf,mode='w',format=tarfile.USTAR_FORMAT)
 def put(path,html,mime='text/html'):
     assert path not in routes
-    raw=html.encode()
+    raw=html if isinstance(html,bytes) else html.encode()
     info=tarfile.TarInfo(str(len(routes)))
     info.size=len(raw)
     routes[path]=[tar.offset+512,len(raw),mime,hashlib.sha256(raw).hexdigest()]
@@ -115,17 +115,19 @@ def article(p,l):
     doc=shell('/'+l+'/new-tech')
     for el in doc.select('title,meta[property],meta[name^=twitter],meta[name=description],link[rel=canonical],link[hreflang]'): el.decompose()
     title,desc,img=e(a['title']),e(a['summary']),e(p['image'])
+    alt+=f'<link rel="alternate" hreflang="x-default" href="{origin}{url(p,"en")}"/>'
+    share=e(p.get('shareImage',p['image']))
     canonical=origin+url(p,l)
     doc.head.append(fragment(f'''<title>{title} — TELIMINATI</title>{alt}<link rel="canonical" href="{canonical}"/>
     <meta name="description" content="{desc}"/><meta property="og:title" content="{title}"/><meta property="og:type" content="article"/>
-    <meta property="og:url" content="{canonical}"/><meta property="og:description" content="{desc}"/><meta property="og:image" content="{origin}{img}"/>
+    <meta property="og:url" content="{canonical}"/><meta property="og:description" content="{desc}"/><meta property="og:image" content="{origin}{share}"/>
     <meta name="twitter:card" content="summary_large_image"/>'''))
     for link in doc.select(f'header a[href^="/{other}"]'):
         link['href']=twin
         link.string=link['aria-label']=link['title']=label
     sec=section(p,l)
     name=e(a.get('sectionLabel',('Ny teknologi' if l=='no' else 'New Technology') if p['section']=='new-tech' else p['section'].replace('-',' ').title()))
-    author=e(p['author'])
+    author=e(a.get('author',p['author']))
     if author=='Bréanainn': author=f'<a href="/{l}/newsroom/breanainn">{author}</a>'
     d=date.fromisoformat(p['date'])
     when=str(d.day)+'. '+'januar februar mars april mai juni juli august september oktober november desember'.split()[d.month-1]+' '+str(d.year) if l=='no' else d.strftime('%d %B %Y')
@@ -147,12 +149,66 @@ def cards(items,l):
     for p in items:
         a=p[l]
         out+=f'''<a href="{url(p,l)}"><img style="width:100%;aspect-ratio:16/9;object-fit:cover" src="{e(p['image'])}" alt="{e(a['alt'])}"/>
-        <p class="kicker mt-3">{e(p['author'])} · {p['date']}</p><h2 class="mt-3 text-3xl">{e(a['title'])}</h2><p class="mt-3">{e(a['summary'])}</p></a>'''
+        <p class="kicker mt-3">{e(a.get('author',p['author']))} · {p['date']}</p><h2 class="mt-3 text-3xl">{e(a['title'])}</h2><p class="mt-3">{e(a['summary'])}</p></a>'''
     return out+'</div>'
+
+def front(html,items,l):
+    p=items[0]
+    a=p[l]
+    link=url(p,l)
+    label='Hovedsak' if l=='no' else 'Lead story'
+    lead=f'''<article aria-label="{label}" data-home-lead="true" data-edition="lead" class="min-w-0">
+    <p class="kicker"><a href="{section(p,l)}">{e(a['sectionLabel'])}</a> · Satire</p>
+    <h1 class="mt-2 text-3xl leading-[1.1] text-balance md:text-[2.5rem]"><a href="{link}">{e(a['title'])}</a></h1>
+    <a class="mt-4 block" href="{link}"><img class="w-full" width="1672" height="941" fetchpriority="high" src="{p['image']}" alt="{e(a['alt'])}"/></a>
+    <p class="mt-4 max-w-3xl text-lg leading-relaxed">{e(a['summary'])}</p>
+    <p class="kicker mt-3">{e(a.get('author',p['author']))} · {p['date']}</p></article>'''
+    old=re.search(r'<article\b[^>]*data-home-lead="true".*?</article>',html,re.S)
+    assert old, 'Missing lead'
+    previous=fragment(old.group()).select_one('h1 a')
+    latest=''.join(f'''<li class="py-4" data-edition="latest"><p class="font-sans text-xs text-muted-foreground">{e(q[l]['sectionLabel'])} · {q['date']}</p>
+    <h3 class="mt-1 font-display text-xl leading-snug"><a href="{url(q,l)}">{e(q[l]['title'])}</a></h3></li>''' for q in items)
+    latest+=f'<li class="py-4"><h3 class="font-display text-xl">{previous}</h3></li>'
+    html=html[:old.start()]+lead+html[old.end():]
+    target=re.search(r'<section\b[^>]*id="latest"[^>]*>.*?<ol\b[^>]*>',html,re.S)
+    assert target,'Missing latest'
+    html=html[:target.end()]+latest+html[target.end():]
+    return restore(html,lead,latest,'')
+
+def restore(html,lead,latest,grid):
+    # Keep the archived client from replacing the server-rendered edition.
+    payload=json.dumps([lead,latest,grid]).replace('<','\\u003c')
+    js="""<script>(()=>{const [lead,latest,grid]=PAYLOAD;
+    function refresh(){
+      const m=document.querySelector('main');if(!m)return;
+      if(lead){
+        const a=m.querySelector('[data-home-lead]'),ol=m.querySelector('#latest ol');
+        if(a&&!a.dataset.edition)a.outerHTML=lead;
+        if(ol&&!ol.querySelector('[data-edition]'))ol.insertAdjacentHTML('afterbegin',latest);
+      }else{
+        if(!m.querySelector('#editions'))m.querySelector('header,h1')?.insertAdjacentHTML('afterend',grid);
+        for(const p of m.querySelectorAll(':scope > p'))if(p.textContent.includes('Ingen saker er levert'))p.remove();
+      }
+    }
+    const observer=new MutationObserver(refresh);observer.observe(document.body,{childList:true,subtree:true});
+    refresh();window.addEventListener('load',()=>{refresh();setTimeout(()=>observer.disconnect(),10000)});
+    })()</script>"""
+    return html.replace('</body>',js.replace('PAYLOAD',payload)+'</body>')
+
+for p in pairs:
+    if 'shareImage' not in p:continue
+    for key,mime in [('image','image/webp'),('shareImage','image/jpeg')]:
+        path=p[key]
+        assert re.fullmatch(r'/images/nyttaar-2027/[1-5]\.(webp|jpg)',path)
+        if path not in routes:
+            raw=Path('publishing'+path).read_bytes()
+            assert 1000<len(raw)<300000
+            put(path,raw,mime)
 
 sitemap=source('/sitemap.xml')
 assert '</urlset>' in sitemap
 checks={}
+share_images={p['image']:p['shareImage'] for p in pairs if 'shareImage' in p}
 for l in langs:
     index=json.loads(read(base+'/'+l+'-index.json'))
     rows={r[0]:r for r in index}
@@ -178,10 +234,14 @@ for l in langs:
             doc.main.append(fragment(grid))
             html=str(doc)
             rows[path]=[path,'Ny teknologi',doc.main.get_text(' ',strip=True)]
+        elif path=='/'+l:
+            html=front(source(path),items,l)
         else:
             html=source(path)
-            code="""<script>function articles(){const main=document.querySelector("main");if(!main||main.querySelector("#editions"))return;const h=main.querySelector("header,h1")||main.firstElementChild;h.insertAdjacentHTML("afterend",GRID)}window.addEventListener("load",()=>{articles();setTimeout(articles,1000)})</script>"""
-            html=html.replace('</body>',code.replace('GRID',json.dumps('<section id="editions">'+grid+'</section>').replace('<','\\u003c'))+'</body>')
+            grid='<section id="editions">'+grid+'</section>'
+            pos=html.index('</header>',html.index('<main'))+len('</header>')
+            html=html[:pos]+grid+re.sub(r'^<p[^>]*>Ingen saker er levert.*?</p>','',html[pos:],count=1)
+            html=restore(html,'','',grid)
         put(path,html)
     put('/'+l+'/index.json',json.dumps(list(rows.values()),ensure_ascii=False),'application/json')
 for path in routes:
@@ -217,6 +277,10 @@ def check_public(r,path):
         raise ValueError(f'HTTP {r.status_code}: {path}')
     rules=list(r.raw.headers.getlist('X-Robots-Tag'))
     doc=None
+    if routes[path][2].startswith('image/'):
+        assert r.headers['Content-Type'].split(';')[0]==routes[path][2]
+        assert hashlib.sha256(r.content).hexdigest()==routes[path][3]
+        return
     if not path.endswith(('.json','.xml')):
         doc=fragment(r.content.decode())
         rules.extend(m.get('content','') for m in doc.select('meta[name]')
@@ -233,7 +297,7 @@ def check_public(r,path):
                 raise ValueError(f'Missing alternate: {path} {lang}')
         media=doc.select_one('meta[property="og:image"][content]')
         if not media or not media['content'].startswith(origin+'/') or not any(
-                origin+node['src']==media['content'] and node['alt'].strip()
+                origin+share_images.get(node['src'],node['src'])==media['content'] and node['alt'].strip()
                 for node in doc.select('main img[src][alt]')):
             raise ValueError(f'Invalid media: {path}')
         if not doc.select_one('main h1') or len(' '.join(
