@@ -49,7 +49,12 @@ jobs:
                   if not doc.html or doc.html.get('lang','')[:2] not in (('nb','no') if path.startswith('/no') else ('en',)): missing.append('language')
                   if 'er ikke tilgjengelig' in doc.get_text() or not doc.body: missing.append('offline')
                   refs={urlsplit(urljoin(origin+path,a['href'])).path for a in doc.select('a[href]') if urlsplit(urljoin(origin+path,a['href'])).netloc=='teliminati.com'}
-                  assets={a['src'] for a in doc.select('img[src],video[src],audio[src],source[src]')}
+                  assets=set()
+                  for selector,attr in [('img[src],video[src],audio[src],source[src]','src'),('video[poster]','poster'),('meta[property="og:image"],meta[name="twitter:image"]','content'),('link[rel=stylesheet]','href')]:
+                      for tag in doc.select(selector):
+                          value=tag.get(attr,'').strip()
+                          if value and not value.startswith('data:'):
+                              assets.add(urljoin(origin+path,value).split('#')[0])
                   for tag in doc.select('script:not([type="application/ld+json"]),link[rel=modulepreload]'): tag.decompose()
                   dest=root/path.strip('/')/'index.html'
                   dest.parent.mkdir(parents=True,exist_ok=True)
@@ -66,6 +71,40 @@ jobs:
                       media.update(assets)
                       if i%50==0: print('Processed',i,flush=True)
               print('Generated',len(list(root.rglob('index.html'))),'Media refs',len(media),'Outside sitemap',len(links-paths))
-              print('Check routes',sorted(links-paths)[:15])
+              import hashlib
+              extras=sorted(p for p in links-paths if re.fullmatch(r'/(en|no)(/[a-zA-Z0-9_~-]+)*/?',p) and p.rstrip('/') not in paths)
+              print('Additional routes',len(extras),flush=True)
+              for p in extras:
+                  errors,refs,assets=export(p)
+                  if errors: print('Additional route',p,errors)
+                  issues.update(errors)
+                  media.update(assets)
+              files=root/'static'
+              files.mkdir()
+              def fetch_asset(url):
+                  u=urlsplit(url)
+                  if u.scheme!='https' or not (u.netloc=='teliminati.com' or re.fullmatch(r'[a-z0-9-]+[.]supabase[.]co|[a-z0-9.-]+[.]lovable[.]app|lovable[.]dev',u.netloc)):
+                      return 'external'
+                  try:
+                      for i in range(3):
+                          with requests.get(url,stream=True,timeout=30,allow_redirects=False) as result:
+                              if result.status_code in (429,500,502,503,504) and i<2:
+                                  time.sleep(3*(i+1))
+                                  continue
+                              if result.status_code!=200: return str(result.status_code)
+                              mime=result.headers.get('Content-Type','').split(';')[0]
+                              if not mime.startswith(('image/','audio/','video/','text/css','application/octet-stream')): return 'unexpected MIME'
+                              dest=files/hashlib.sha256(url.encode()).hexdigest()
+                              with dest.open('wb') as out:
+                                  for block in result.iter_content(131072):
+                                      if out.tell()+len(block)>256*1024*1024: return 'oversize'
+                                      out.write(block)
+                              return 'saved' if dest.stat().st_size else 'empty'
+                  except Exception as exc: return type(exc).__name__
+              print('Asset hosts',dict(collections.Counter(urlsplit(u).hostname for u in media)),flush=True)
+              with ThreadPoolExecutor(max_workers=4) as pool:
+                  counts=collections.Counter(pool.map(fetch_asset,sorted(media)))
+              print('Asset results',dict(counts),flush=True)
+              if counts['saved']!=len(media): issues['unresolved assets']=len(media)-counts['saved']
               print('Findings',dict(issues))
               if issues: raise SystemExit(1)
