@@ -15,27 +15,35 @@ jobs:
           ssh-keyscan -T 10 -p 22 -t ecdsa sftp.domeneshop.no > "$RUNNER_TEMP/host"
           ssh-keygen -lf "$RUNNER_TEMP/host" | awk '{print $2}' | sort -u > "$RUNNER_TEMP/observed"
           diff -u <(echo 'SHA256:M2gRi/UErYL3/ZW8oumpdZ08qx/5Do9eH5iVHwCM7KA') "$RUNNER_TEMP/observed"
-      - name: Verify both document roots without modifying files
+      - run: python -m pip install --quiet paramiko==3.5.1
+      - name: Check SFTP access and document roots without writing
         env:
           NO_PASS: ${{ secrets.TELIMINATI_SFTP_PASSWORD }}
           COM_PASS: ${{ secrets.BS_COM_SFTP_PASSWORD }}
+        shell: python
         run: |
-          set -euo pipefail
-          umask 077
-          export SSH_ASKPASS_REQUIRE=force SSH_ASKPASS="$RUNNER_TEMP/ask" DISPLAY=:0
-          printf '%s\n' '#!/bin/sh' 'printf "%s\n" "$LOGIN_PASS"' > "$SSH_ASKPASS"
-          chmod 700 "$SSH_ASKPASS"
-          failed=0
-          for site in no com; do
-            if [ "$site" = no ]; then user=bsconsultansyno; export LOGIN_PASS="$NO_PASS"; else user=bsconsultansy; export LOGIN_PASS="$COM_PASS"; fi
-            test -n "$LOGIN_PASS"
-            if printf 'cd www\npwd\nls -la\nbye\n' | sftp -o ConnectTimeout=15 -o NumberOfPasswordPrompts=1 -o UserKnownHostsFile="$RUNNER_TEMP/host" -o StrictHostKeyChecking=yes -o HostKeyAlgorithms=ecdsa-sha2-nistp256 -o PreferredAuthentications=password,keyboard-interactive "$user@sftp.domeneshop.no" > "$RUNNER_TEMP/list" 2>"$RUNNER_TEMP/errors" && grep -Eq 'Remote working directory: .*/www$' "$RUNNER_TEMP/list"; then
-              echo "$site authenticated and www verified"
-              awk '/^d/ {d++} /^-/ {f++} /^l/ {l++} END {print "Directory entries",d+0,"regular files",f+0,"links",l+0}' "$RUNNER_TEMP/list"
-            else
-              echo "::error::$site login or www verification failed"
-              grep -Eo 'Permission denied|No such file|Connection refused|Connection timed out|Host key verification failed' "$RUNNER_TEMP/errors" || true
-              failed=1
-            fi
-          done
-          exit "$failed"
+          import os, paramiko, stat
+          failed = False
+          for site, username in [('NO','bsconsultansyno'), ('COM','bsconsultansy')]:
+              with paramiko.SSHClient() as client:
+                  client.load_host_keys(os.path.join(os.environ['RUNNER_TEMP'],'host'))
+                  client.set_missing_host_key_policy(paramiko.RejectPolicy())
+                  try:
+                      client.connect('sftp.domeneshop.no', username=username,
+                                     password=os.environ[site+'_PASS'], allow_agent=False,
+                                     look_for_keys=False, timeout=12, auth_timeout=15)
+                      print(site,'authenticated')
+                      with client.open_sftp() as sftp:
+                          sftp.get_channel().settimeout(15)
+                          root=sftp.normalize('www')
+                          if not root.endswith('/www') or not stat.S_ISDIR(sftp.lstat('www').st_mode):
+                              raise ValueError('Unexpected root')
+                          entries=sftp.listdir_attr(root)
+                          print(site,'www verified',len(entries),'entries',
+                                sum(stat.S_ISDIR(e.st_mode) for e in entries),'directories',
+                                sum(stat.S_ISLNK(e.st_mode) for e in entries),'symlinks',
+                                'index present',any(e.filename in ('index.html','index.php','index.htm') for e in entries))
+                  except Exception as exc:
+                      failed=True
+                      print('::error::',site,type(exc).__name__)
+          if failed: raise SystemExit(1)
