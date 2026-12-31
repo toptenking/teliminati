@@ -1,0 +1,123 @@
+name: Validate .no release
+on:
+  push:
+    branches: [publish-check]
+    paths: ['.github/workflows/activate-no.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Match SFTP host with existing known host
+        run: |
+          set -euo pipefail
+          ssh-keyscan -T 10 -p 22 -t ecdsa sftp.domeneshop.no > "$RUNNER_TEMP/host"
+          ssh-keygen -lf "$RUNNER_TEMP/host" | awk '{print $2}' | sort -u > "$RUNNER_TEMP/observed"
+          diff -u <(echo 'SHA256:M2gRi/UErYL3/ZW8oumpdZ08qx/5Do9eH5iVHwCM7KA') "$RUNNER_TEMP/observed"
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: python -m pip install -q paramiko==3.5.1 beautifulsoup4 requests
+      - run: |
+          php -l migration/live.php
+          pip install -q playwright
+      - name: Stage release and test HTTPS with Chromium
+        env:
+          NO_PASS: ${{ secrets.TELIMINATI_SFTP_PASSWORD }}
+        shell: python
+        run: |
+          import os, paramiko, stat, requests, secrets, hashlib, io
+          from pathlib import Path
+          ssh=paramiko.SSHClient()
+          ssh.load_host_keys(os.path.join(os.environ["RUNNER_TEMP"],"host"))
+          ssh.connect('sftp.domeneshop.no', username='bsconsultansyno',password=os.environ['NO_PASS'],allow_agent=False,look_for_keys=False,timeout=15)
+          s=ssh.open_sftp()
+          s.get_channel().settimeout(60)
+          assert stat.S_ISDIR(s.lstat('www').st_mode) and s.normalize('www').endswith('/www')
+          import json
+          base="teliminati-production"
+          if base not in s.listdir('.'): s.mkdir(base)
+          assert stat.S_ISDIR(s.lstat(base).st_mode)
+          import time,shutil
+          from concurrent.futures import ThreadPoolExecutor
+          version='52978110853-1'
+          for attempt in range(70):
+              if version+'.json' in s.listdir(base):break
+              time.sleep(5)
+          assert s.stat(base+'/'+version+'.tar').st_size>100000000
+          with s.open(base+'/'+version+'.json') as f: data=json.load(f)
+          pub='www/teliminati-live'
+          if 'teliminati-live' not in s.listdir('www'): s.mkdir(pub)
+          assert stat.S_ISDIR(s.lstat(pub).st_mode)
+          def commit(path,content):
+              tmp=path+'.'+secrets.token_hex(8)+'.tmp'
+              s.putfo(io.BytesIO(content),tmp)
+              s.posix_rename(tmp,path)
+          token=secrets.token_hex(32)
+          commit(base+'/probe.sha256',hashlib.sha256(token.encode()).hexdigest().encode())
+          commit(pub+'/index.php',Path('migration/live.php').read_bytes())
+          commit(pub+'/.htaccess',b'DirectoryIndex index.php\nRewriteEngine On\nRewriteRule ^index\\.php$ - [L]\nRewriteRule ^ index.php [L]\n')
+          commit(base+'/current',version.encode())
+          s.close()
+          ssh.close()
+          url='https://bsconsultansy.no/teliminati-live'
+          headers={'X-Preview':token}
+          def read(path,host='teliminati.com'):
+              return requests.get(url+path,headers={**headers,'X-Check-Host':host},allow_redirects=False,timeout=40)
+          assert requests.get(url+'/en',timeout=12).status_code==404
+          for host,path,target in [('www.teliminati.com','/en/article/event-201?q=1','/en/article/event-201?q=1'),('teliminati.no','/','/no'),('www.teliminati.no','/no/article/event-201','/no/article/event-201')]:
+              r=read(path,host)
+              print('HTTP redirect',host,r.status_code,r.headers.get('location'))
+              assert r.status_code==301 and r.headers.get('Location')=='https://teliminati.com'+target
+          assert read('/missing-page-check').status_code==404
+          assert read('/no/search?q=Miss%20V').status_code==200
+          def verify(path):
+              if path=='/404.html':return True
+              for attempt in range(2):
+                  try:
+                      r=read(path)
+                      if r.status_code==200 and hashlib.sha256(r.content).hexdigest()==data['routes'][path][3]:return True
+                  except requests.RequestException: pass
+              print('Mismatch',path[:130])
+              return False
+          with ThreadPoolExecutor(max_workers=5) as pool:
+              count=sum(pool.map(verify,data['routes']))
+          print('Verified routes including reserved error entry',count,len(data['routes']),flush=True)
+          assert count==len(data['routes'])
+          from playwright.sync_api import sync_playwright
+          from urllib.parse import urlsplit
+          with sync_playwright() as pw:
+              browser=pw.chromium.launch(executable_path=shutil.which('google-chrome'),headless=True)
+              page=browser.new_page(service_workers='block')
+              failures=[]
+              def intercept(route):
+                  req=route.request
+                  parsed=urlsplit(req.url)
+                  if parsed.netloc=='teliminati.com':
+                      if req.method not in ('GET','HEAD'):
+                          route.abort()
+                          return
+                      resp=route.fetch(url=url+parsed.path+('?' + parsed.query if parsed.query else ''),headers={**req.headers,**headers},max_redirects=0,timeout=40000)
+                      if resp.status>=400: failures.append((parsed.path[:85],resp.status))
+                      route.fulfill(response=resp)
+                  elif req.resource_type in ('font','stylesheet','image'):route.continue_()
+                  else: route.abort()
+              page.route('**/*',intercept)
+              errors=[]
+              page.on('pageerror',lambda error:errors.append(str(error)[:90]))
+              for path,menu in [('/no','Mer'),('/en','More'),('/en/comics','More'),('/en/listen','More')]:
+                  page.goto('https://teliminati.com'+path,wait_until='load',timeout=90000)
+                  page.wait_for_timeout(1800)
+                  print('Test',path,page.title()[:80],errors[:2],failures[:4],flush=True)
+                  assert page.locator('h1').count()>0
+                  button=page.get_by_role('button',name=menu,exact=True).first
+                  button.click(timeout=8000)
+                  page.locator('li>button[aria-expanded=true]').first.wait_for(timeout=6000)
+                  if path=='/en/comics':
+                      page.get_by_role('button',name='Open full strip: Eden, panel 1').first.click(timeout=8000)
+                      page.wait_for_timeout(500)
+                      print('Test comic dialogs',page.get_by_role('dialog').count())
+                  print('Test menu OK',path,flush=True)
+              browser.close()
