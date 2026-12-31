@@ -41,7 +41,7 @@ jobs:
           issues=collections.Counter()
           def export(path):
               try:
-                  r=get(path)
+                  r=get(path+'?q=' if path in ('/no/search','/en/search') else path)
                   if r.status_code!=200: return [str(r.status_code)],[],[]
                   doc=BeautifulSoup(r.content,'html.parser',from_encoding='utf-8')
                   checks={'title':'title','description':'meta[name=description][content]','canonical':'link[rel=canonical][href]','image':'meta[property="og:image"][content]','heading':'h1'}
@@ -75,6 +75,7 @@ jobs:
               extras=sorted(p for p in links-paths if re.fullmatch(r'/(en|no)(/[a-zA-Z0-9_~-]+)*/?',p) and p.rstrip('/') not in paths)
               print('Additional routes',len(extras),flush=True)
               redirects={}
+              # Serve blank search forms directly. Dynamic results require a local search index.
               for p in extras:
                   errors,refs,assets=export(p)
                   if errors in (['301'],['302'],['307'],['308']):
@@ -121,5 +122,6 @@ jobs:
               print('Asset results',dict(counts),flush=True)
               if counts['saved']!=len(media): issues['unresolved assets']=len(media)-counts['saved']
               (root/'assets.json').write_text(json.dumps({u:'static/'+hashlib.sha256(u.encode()).hexdigest() for u in sorted(media)}))
+              print('Total HTML',len(list(root.rglob('index.html'))),'Internal redirects',len(redirects))
               print('Findings',dict(issues))
               if issues: raise SystemExit(1)
