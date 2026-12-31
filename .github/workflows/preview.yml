@@ -3,6 +3,7 @@ on:
   push:
     branches: [publish-check]
     paths: ['.github/workflows/preview.yml']
+concurrency: teliminati-private-no
 permissions:
   contents: read
 jobs:
@@ -64,6 +65,11 @@ jobs:
           s.put('preview.tar',base+version+'.tar',confirm=True)
           s.put('routes.json',base+version+'.json',confirm=True)
           print('Uploaded private files',flush=True)
+          try:
+              with s.open(base+'active.json') as previous:
+                  old=json.load(previous)
+                  if int(old['version'].split('-')[0])>int(os.environ['GITHUB_RUN_ID']): raise RuntimeError('Newer release is already live')
+          except FileNotFoundError: pass
           swap(base+'active.json',json.dumps(state))
           swap(pub+'index.php',Path('migration/preview.php').read_bytes())
           swap(pub+'.htaccess','DirectoryIndex index.php\nRewriteEngine On\nRewriteRule ^index\\.php$ - [L]\nRewriteRule ^ index.php [L]\n')
@@ -95,6 +101,14 @@ jobs:
           for path,(code,target,q) in data['redirects'].items():
               r=web.get(url+path[1:],timeout=20,allow_redirects=False)
               assert r.status_code==code and r.headers['Location']=='/teliminati-test'+target+('?'+q if q else '')
+          from bs4 import BeautifulSoup
+          for lang in ['en','no']:
+              dom=BeautifulSoup(web.get(url+lang,timeout=25).content,'html.parser')
+              assert dom.select_one('script[src="/teliminati-test/search.js"]')
+              assert dom.select_one('form[action="/teliminati-test/'+lang+'/search"]')
+              assert dom.select_one('link[rel=stylesheet][href^="/teliminati-test/static/"]')
+              assert dom.select_one('img[src^="/teliminati-test/static/"]')
+              print("Test passed for navigation, search form, image and stylesheet",lang,flush=True)
           with ThreadPoolExecutor(max_workers=4) as pool:
               failures=[p for p,ok in zip(data['routes'],pool.map(verify,data['routes'])) if not ok]
           print('Preview verified',len(data['routes'])-len(failures),'failed',len(failures),failures[:5])
