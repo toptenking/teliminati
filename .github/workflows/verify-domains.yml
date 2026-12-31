@@ -1,0 +1,36 @@
+name: Verify Teliminati domains
+on:
+  push:
+    branches: [publish-check, main]
+    paths: ['.github/workflows/verify-domains.yml']
+permissions: {}
+jobs:
+  domains:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Check DNS, TLS, release and redirects
+        shell: python
+        run: |
+          import subprocess,socket,concurrent.futures
+          def check(item):
+              host,path,direct=item
+              cmd=['curl','--silent','--show-error','--max-time','20','--output','/dev/null','--dump-header','-']
+              if direct: cmd+=['--resolve',host+':443:194.63.249.220']
+              r=subprocess.run(cmd+['https://'+host+path],capture_output=True,text=True)
+              headers={k.lower():v.strip() for line in r.stdout.splitlines() if ': ' in line for k,v in [line.split(': ',1)]}
+              status=r.stdout.splitlines()[0] if r.stdout else str(r.returncode)
+              loc=headers.get('location','')
+              release=headers.get('x-teliminati-release','')
+              print('HTTP',host,path,'direct' if direct else 'public',status,loc,release,r.stderr[:135])
+              if host=='teliminati.com':return ' 200' in status and release=='52978110853-1'
+              return ' 301' in status and loc=='https://teliminati.com'+('/no' if path=='/' else path)
+          hosts=['teliminati.com','www.teliminati.com','teliminati.no','www.teliminati.no']
+          for h in hosts:
+              try: print('DNS',h,socket.gethostbyname_ex(h)[2])
+              except OSError: print('DNS error',h)
+          tests=[(h,'/en/article/event-201?check=1',d) for h in hosts for d in [True,False]]
+          tests += [('teliminati.com',p,False) for p in ['/en','/no','/robots.txt','/sitemap.xml','/no/article/event-201']]
+          tests += [(h,'/',False) for h in hosts[2:]]
+          with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool: results=list(pool.map(check,tests))
+          if not all(results): raise SystemExit('Not all domains serve the current release yet')
