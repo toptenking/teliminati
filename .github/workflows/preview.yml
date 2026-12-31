@@ -1,0 +1,63 @@
+name: Teliminati private preview
+on:
+  push:
+    branches: [publish-check]
+    paths: ['.github/workflows/preview.yml']
+permissions:\n  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Match SFTP host with existing known host
+        run: |
+          set -euo pipefail
+          ssh-keyscan -T 10 -p 22 -t ecdsa sftp.domeneshop.no > "$RUNNER_TEMP/host"
+          ssh-keygen -lf "$RUNNER_TEMP/host" | awk '{print $2}' | sort -u > "$RUNNER_TEMP/observed"
+          diff -u <(echo 'SHA256:M2gRi/UErYL3/ZW8oumpdZ08qx/5Do9eH5iVHwCM7KA') "$RUNNER_TEMP/observed"
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: python -m pip install -q paramiko==3.5.1 beautifulsoup4 requests
+      - name: Check isolated storage and preview routing
+        env:
+          NO_PASS: ${{ secrets.TELIMINATI_SFTP_PASSWORD }}
+        shell: python
+        run: |
+          import os, paramiko, stat, requests, secrets, hashlib, io
+          from pathlib import Path
+          ssh=paramiko.SSHClient()
+          ssh.load_host_keys(os.path.join(os.environ["RUNNER_TEMP"],"host"))
+          ssh.connect('sftp.domeneshop.no', username='bsconsultansyno',password=os.environ['NO_PASS'],allow_agent=False,look_for_keys=False,timeout=15)
+          s=ssh.open_sftp()
+          s.get_channel().settimeout(60)
+          assert stat.S_ISDIR(s.lstat('www').st_mode) and s.normalize('www').endswith('/www')
+          url='https://bsconsultansy.no/teliminati-test/'
+          def ensure(path):
+              try: info=s.lstat(path)
+              except FileNotFoundError: s.mkdir(path); info=s.lstat(path)
+              assert stat.S_ISDIR(info.st_mode)
+          def write(path,data):
+              with s.open(path,'wx') as f: f.write(data)
+          def folder(path):
+              if path in s.listdir('.'): raise RuntimeError("Existing private directory")
+              s.mkdir(path)
+          assert 'teliminati-test' not in s.listdir('www')
+          folder("teliminati-stage")
+          s.mkdir("www/teliminati-test")
+          marker=secrets.token_hex(16)
+          prefix='www/teliminati-test/'
+          write("teliminati-stage/probe.txt",marker)
+          write(prefix+".htaccess","RewriteEngine On\nRewriteRule ^check$ index.php [L]\n")
+          write(prefix+"index.php",'''<?php
+          header("X-Robots-Tag: noindex, nofollow");
+          header("Cache-Control: no-store");
+          echo is_readable(__DIR__ . "/../../teliminati-stage/probe.txt") ? file_get_contents(__DIR__ . "/../../teliminati-stage/probe.txt") : "private folder unreadable";
+          ''')
+          for part in ['index.php','check']:
+              r=requests.get(url+part,timeout=20,allow_redirects=False)
+              print(part,r.status_code,r.headers.get('X-Robots-Tag'),r.text==marker, r.text=='private folder unreadable',r.headers.get('Location','')[:100])
+              if r.text!=marker: print('Probe did not match')
+              else: print('Verified private storage via HTTPS')
+          s.close()
+          ssh.close()
