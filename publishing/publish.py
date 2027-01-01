@@ -199,7 +199,7 @@ for p in pairs:
     if 'shareImage' not in p:continue
     for key,mime in [('image','image/webp'),('shareImage','image/jpeg')]:
         path=p[key]
-        assert re.fullmatch(r'/images/nyttaar-2027/[1-5]\.(webp|jpg)',path)
+        assert re.fullmatch(r'/images/(?:nyttaar-2027/[1-5]|2027-01-01/(?:rice|checkout))\.(webp|jpg)',path)
         if path not in routes:
             raw=Path('publishing'+path).read_bytes()
             assert 1000<len(raw)<300000
