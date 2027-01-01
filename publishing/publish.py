@@ -27,6 +27,7 @@ def commit(path,content):
 
 from bs4 import BeautifulSoup as Soup
 from html import escape as e
+from urllib.parse import parse_qs, quote, urlsplit
 from datetime import date
 import tarfile, xml.etree.ElementTree as ET
 from functools import cache
@@ -99,6 +100,43 @@ def shell(path):
 def block(t):
     if t.startswith('## '): return '<h2 style="font-size:1.65em;margin-top:1.3em">'+e(t[3:])+'</h2>'
     return '<p>'+re.sub(r'\*\*(.*?)\*\*',r'<strong>\1</strong>',e(t))+'</p>'
+def share_controls(canonical,l,title):
+    encoded=quote(canonical,safe='')
+    headline=quote(title,safe='')
+    label,copy,done,manual=('Del denne saken','Kopier lenke','Kopiert','Kopier lenken manuelt') if l=='no' else ('Share this story','Copy link','Copied','Copy the link manually')
+    targets=[
+        ('WhatsApp',f'https://wa.me/?text={headline}%20{encoded}'),
+        ('Facebook',f'https://www.facebook.com/sharer/sharer.php?u={encoded}'),
+        ('X',f'https://twitter.com/intent/tweet?url={encoded}&text={headline}'),
+        ('LinkedIn',f'https://www.linkedin.com/sharing/share-offsite/?url={encoded}'),
+    ]
+    cls='inline-flex min-h-11 items-center uppercase hover:underline'
+    links=''.join(f'<a class="{cls}" href="{e(href)}" target="_blank" rel="noopener noreferrer">{name}</a>' for name,href in targets)
+    return f'''<div role="group" aria-label="{label}" class="flex flex-wrap items-center gap-x-4 gap-y-0 kicker">
+    {links}<button class="{cls}" type="button" data-copy-url="{canonical}" data-done="{done}" aria-live="polite">{copy}</button>
+    <input hidden readonly aria-label="{manual}" value="{canonical}" style="max-width:100%"></div>'''
+
+copy_script="""<script>
+for (const button of document.querySelectorAll('main button[data-copy-url]')) {
+  const label = button.textContent;
+  let reset;
+  button.addEventListener('click', async () => {
+    const field = button.nextElementSibling;
+    try {
+      await navigator.clipboard.writeText(button.dataset.copyUrl);
+      field.hidden = true;
+      button.textContent = button.dataset.done;
+      clearTimeout(reset);
+      reset = setTimeout(() => { button.textContent = label }, 2000);
+    } catch {
+      field.hidden = false;
+      field.focus();
+      field.select();
+    }
+  });
+}
+</script>"""
+
 def article(p,l):
     a=p[l]
     other='en' if l=='no' else 'no'
@@ -131,6 +169,7 @@ def article(p,l):
     if author=='Bréanainn': author=f'<a href="/{l}/newsroom/breanainn">{author}</a>'
     d=date.fromisoformat(p['date'])
     when=str(d.day)+'. '+'januar februar mars april mai juni juli august september oktober november desember'.split()[d.month-1]+' '+str(d.year) if l=='no' else d.strftime('%d %B %Y')
+    controls=share_controls(canonical,l,a['title'])
     doc.main.clear()
     doc.main['class']='mx-auto max-w-3xl px-4 py-10'
     doc.main['style']='max-width:48rem;margin:auto'
@@ -138,11 +177,14 @@ def article(p,l):
     <p class="kicker mt-3 text-seal">{e(a.get('kicker',''))}</p>
     <h1 class="mt-1 text-4xl leading-[1.12] md:text-5xl">{title}</h1>
     <p class="mt-4 text-xl text-muted-foreground">{desc}</p>
-    <div class="mt-6 border-y border-border py-3">{'Av' if l=='no' else 'By'} {author} · {when}</div>
+    <div class="mt-6 flex flex-wrap items-center justify-between gap-3 border-y border-border py-3"><span>{'Av' if l=='no' else 'By'} {author} · {when}</span>{controls}</div>
     <figure class="mt-8"><img style="width:100%;height:auto" src="{img}" alt="{e(a['alt'])}"><figcaption>{e(a.get('caption',''))}</figcaption></figure>
     <div class="mt-8 space-y-5 text-lg leading-relaxed">{''.join(map(block,a['body']))}</div>
     <aside class="mt-6 text-muted-foreground"><em>{e(a.get('note',''))}</em></aside><p class="mt-4">{e(a.get('end',''))}</p>
-    <p class="kicker mt-6">{e(' · '.join(a.get('tags',[])))}</p><p class="mt-6"><a href="{sec}">← {name}</a></p></article>'''))
+    <p class="kicker mt-6">{e(' · '.join(a.get('tags',[])))}</p>
+    <div class="mt-10 border-y border-border py-2">{controls}</div>
+    <p class="mt-6"><a href="{sec}">← {name}</a></p></article>'''))
+    doc.body.append(fragment(copy_script))
     return str(doc)
 def cards(items,l):
     out='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:2rem;margin:2rem auto">'
@@ -221,7 +263,19 @@ for l in langs:
         put(path,html)
         checks[path]=twin
         if p[l].get('existing'): continue
-        rows[path]=[path,p[l]['title'],fragment(html).main.get_text(' ',strip=True)]
+        body=fragment(html).main
+        groups_to_check=body.select('[role="group"]')
+        assert len(groups_to_check)==2,path
+        for group in groups_to_check:
+            assert group.select_one(f'button[data-copy-url="{origin}{path}"]'),path
+            links=group.select('a[href]')
+            assert [a.get_text(strip=True) for a in links]==['WhatsApp','Facebook','X','LinkedIn'],path
+            for link,key in zip(links,('text','u','url','url')):
+                target=urlsplit(link['href'])
+                expected=(p[l]['title']+' ' if key=='text' else '')+origin+path
+                assert target.scheme=='https' and parse_qs(target.query).get(key)==[expected],path
+            group.decompose()  # Keep sharing labels out of the search index.
+        rows[path]=[path,p[l]['title'],body.get_text(' ',strip=True)]
         groups.setdefault(section(p,l),[]).append(p)
         if not any(p[k].get('existing') for k in langs):
             groups.setdefault('/'+l,[]).append(p)
